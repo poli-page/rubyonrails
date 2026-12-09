@@ -22,7 +22,7 @@ class RendersController < ApplicationController
   def document
     descriptor = PoliPage.client.render.document(**demo_input)
     warm_up_preview_and_thumbnails(descriptor.document_id)
-    render json: descriptor.to_h
+    render json: JSON.generate(descriptor.to_h)
   end
 
   # POST /render/file  — SDK demo step 3 (render_to_file)
@@ -32,7 +32,7 @@ class RendersController < ApplicationController
     output = Rails.root.join("tmp", "poli-page", "welcome.pdf")
     FileUtils.mkdir_p(output.dirname)
     PoliPage.client.render_to_file(output.to_s, **demo_input)
-    render json: { path: output.to_s, sizeBytes: File.size(output) }
+    render json: JSON.generate({ path: output.to_s, sizeBytes: File.size(output) })
   end
 
   private

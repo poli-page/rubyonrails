@@ -14,9 +14,16 @@ module DemoInput
 
   def demo_input
     {
-      project:  params.fetch(:project, DEFAULT_PROJECT),
-      template: params.fetch(:template, DEFAULT_TEMPLATE),
-      data:     { name: params.fetch(:name, DEFAULT_NAME) }
+      project:  demo_param(:project, DEFAULT_PROJECT),
+      template: demo_param(:template, DEFAULT_TEMPLATE),
+      data:     { name: demo_param(:name, DEFAULT_NAME) }
     }
+  end
+
+  # The query value when it is a non-empty string (not absent, empty or a
+  # bracketed array/hash), the default otherwise.
+  def demo_param(key, default)
+    value = params[key]
+    value.is_a?(String) && value.present? ? value : default
   end
 end

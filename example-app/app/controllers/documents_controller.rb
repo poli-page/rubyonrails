@@ -25,12 +25,14 @@ class DocumentsController < ApplicationController
   # GET /documents/:id/thumbnails  — SDK demo step 7
   def thumbnails
     width = thumbnail_width
-    format = params.fetch(:format, "png")
+    # The query string only: `params[:format]` also carries the route's
+    # reserved `.json`-style extension, which must not be read as an image format.
+    format = request.query_parameters.fetch("format", "png")
     return invalid_thumbnail_param("width must be an integer from #{THUMBNAIL_WIDTHS.min} to #{THUMBNAIL_WIDTHS.max}") unless width
     return invalid_thumbnail_param("format must be one of #{THUMBNAIL_FORMATS.join(', ')}") unless THUMBNAIL_FORMATS.include?(format)
 
     thumbs = PoliPage.client.documents.thumbnails(params[:id], width: width, format: format, pages: [1])
-    render json: thumbs.map(&:to_h)
+    render json: JSON.generate(thumbs.map(&:to_h))
   end
 
   # GET /documents/:id/preview  — SDK demo step 8
@@ -66,6 +68,7 @@ class DocumentsController < ApplicationController
   end
 
   def invalid_thumbnail_param(message)
-    render json: { code: "invalid_parameter", message: message, status: 400, requestId: nil }, status: :bad_request
+    render json: JSON.generate({ code: "invalid_parameter", message: message, status: 400, requestId: nil }),
+           status: :bad_request
   end
 end

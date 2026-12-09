@@ -78,13 +78,21 @@ RSpec.describe "Example app: demo routes", type: :request do
         )
       end
 
+      it "keeps the default for an empty or non-string parameter" do
+        requests = call_demo(verb, "#{path}?name=&project[]=a&template[x]=1", pdf_responses)
+
+        expect(response).to have_http_status(200)
+        expect(render_body(requests)).to include(default_input)
+      end
+
       it "answers an unknown template as the 404 TEMPLATE_NOT_FOUND payload" do
-        call_demo(verb, "#{path}?template=does-not-exist", lambda do |_origin|
+        requests = call_demo(verb, "#{path}?template=does-not-exist", lambda do |_origin|
           [{ "status" => 404, "headers" => { "x-request-id" => "req_404" },
              "json" => { "error" => "TEMPLATE_NOT_FOUND", "detail" => "Template 'does-not-exist' not found.",
                          "requestId" => "req_404" } }]
         end)
 
+        expect(render_body(requests)).to include("template" => "does-not-exist")
         expect(response).to have_http_status(404)
         expect(JSON.parse(response.body)).to eq(
           "code" => "TEMPLATE_NOT_FOUND", "message" => "Template 'does-not-exist' not found.",
@@ -110,11 +118,25 @@ RSpec.describe "Example app: demo routes", type: :request do
       expect(thumbnail_options(requests)).to eq("width" => 320, "format" => "png", "pages" => [1])
     end
 
-    it "passes width and format to the SDK" do
-      requests = call_demo(:get, "/documents/doc_1/thumbnails?width=640&format=webp", thumbnails)
+    [
+      ["width=640&format=webp", 640, "webp"],
+      ["width=64", 64, "png"],
+      ["width=1200", 1200, "png"],
+      ["format=jpeg", 320, "jpeg"]
+    ].each do |query, width, format|
+      it "passes ?#{query} to the SDK" do
+        requests = call_demo(:get, "/documents/doc_1/thumbnails?#{query}", thumbnails)
+
+        expect(response).to have_http_status(200)
+        expect(thumbnail_options(requests)).to eq("width" => width, "format" => format, "pages" => [1])
+      end
+    end
+
+    it "does not read the route's .json extension as the format" do
+      requests = call_demo(:get, "/documents/doc_1/thumbnails.json", thumbnails)
 
       expect(response).to have_http_status(200)
-      expect(thumbnail_options(requests)).to eq("width" => 640, "format" => "webp", "pages" => [1])
+      expect(thumbnail_options(requests)).to eq("width" => 320, "format" => "png", "pages" => [1])
     end
 
     [
