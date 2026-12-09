@@ -1,0 +1,133 @@
+# frozen_string_literal: true
+
+# The example app's demo routes take project, template and name (and the
+# thumbnails' width and format) from the query, against a local mock API.
+
+require "rails_helper"
+
+PoliPage::Rails::Test::ImplCaseRunner.load_example_controllers
+
+RSpec.describe "Example app: demo routes", type: :request do
+  include PoliPage::Rails::Test::ImplCaseRunner
+
+  let(:pdf) { "%PDF-1.4\n% demo test\n%%EOF\n" }
+  let(:default_input) do
+    { "project" => "getting-started", "template" => "welcome", "data" => { "name" => "SDK Demo" } }
+  end
+
+  def descriptor(origin)
+    {
+      "documentId" => "doc_1", "apiKeyId" => "3b9e1f2a-4c5d-4e6f-8a7b-9c0d1e2f3a4b",
+      "organizationId" => "org_xyz", "environment" => "sandbox",
+      "projectId" => "8f1c2d4e-1b2a-4c3d-9e8f-0a1b2c3d4e5f", "projectSlug" => "getting-started",
+      "templateId" => "5d2a7c9e-3f4b-4a1c-8d2e-6f7a8b9c0d1e", "templateSlug" => "welcome",
+      "format" => "A4", "orientation" => "portrait", "locale" => "en-US", "pageCount" => 1, "sizeBytes" => 30,
+      "metadata" => {}, "diagnostics" => [], "createdAt" => "2026-09-29T09:45:22.000Z",
+      "expiresAt" => "2026-09-29T10:00:22.000Z", "presignedPdfUrl" => "#{origin}/storage/doc_1.pdf"
+    }
+  end
+
+  def pdf_responses
+    lambda do |origin|
+      [{ "status" => 200, "json" => descriptor(origin) },
+       { "status" => 200, "headers" => { "content-type" => "application/pdf" }, "base64" => [pdf].pack("m0") }]
+    end
+  end
+
+  # Sends the request to the app, its SDK pointed at a mock server answering
+  # `responses`; returns the requests the server recorded.
+  def call_demo(verb, path, responses)
+    server = PoliPage::Rails::Test::ContractMockServer.new { |origin| responses.call(origin) }
+    with_example_app_config(PoliPage::Rails::Test::SANDBOX_KEY, server.origin) do
+      process(verb, path, env: { "SERVER_PROTOCOL" => "HTTP/1.1", "HTTP_VERSION" => "HTTP/1.1" })
+    end
+    server.close
+    server.requests
+  ensure
+    server&.close
+  end
+
+  def render_body(requests)
+    JSON.parse(requests.first.body)
+  end
+
+  def thumbnail_options(requests)
+    JSON.parse(requests.first.body).fetch("thumbnails")
+  end
+
+  [
+    [:get,  "/render/pdf"],
+    [:get,  "/render/stream"],
+    [:post, "/render/file"],
+    [:post, "/documents"]
+  ].each do |verb, path|
+    describe "#{verb.to_s.upcase} #{path}" do
+      it "renders the default input without parameters" do
+        requests = call_demo(verb, path, pdf_responses)
+
+        expect(response).to have_http_status(200)
+        expect(render_body(requests)).to include(default_input)
+      end
+
+      it "sends project, template and name from the query" do
+        requests = call_demo(verb, "#{path}?project=demo&template=invoice&name=Ada", pdf_responses)
+
+        expect(response).to have_http_status(200)
+        expect(render_body(requests)).to include(
+          "project" => "demo", "template" => "invoice", "data" => { "name" => "Ada" }
+        )
+      end
+
+      it "answers an unknown template as the 404 TEMPLATE_NOT_FOUND payload" do
+        call_demo(verb, "#{path}?template=does-not-exist", lambda do |_origin|
+          [{ "status" => 404, "headers" => { "x-request-id" => "req_404" },
+             "json" => { "error" => "TEMPLATE_NOT_FOUND", "detail" => "Template 'does-not-exist' not found.",
+                         "requestId" => "req_404" } }]
+        end)
+
+        expect(response).to have_http_status(404)
+        expect(JSON.parse(response.body)).to eq(
+          "code" => "TEMPLATE_NOT_FOUND", "message" => "Template 'does-not-exist' not found.",
+          "status" => 404, "requestId" => "req_404"
+        )
+      end
+    end
+  end
+
+  describe "GET /documents/:id/thumbnails" do
+    let(:thumbnails) do
+      lambda do |_origin|
+        [{ "status" => 200,
+           "json" => { "thumbnails" => [{ "page" => 1, "width" => 320, "height" => 452,
+                                          "contentType" => "image/png", "data" => "aGk=" }] } }]
+      end
+    end
+
+    it "passes the default width and format without parameters" do
+      requests = call_demo(:get, "/documents/doc_1/thumbnails", thumbnails)
+
+      expect(response).to have_http_status(200)
+      expect(thumbnail_options(requests)).to eq("width" => 320, "format" => "png", "pages" => [1])
+    end
+
+    it "passes width and format to the SDK" do
+      requests = call_demo(:get, "/documents/doc_1/thumbnails?width=640&format=webp", thumbnails)
+
+      expect(response).to have_http_status(200)
+      expect(thumbnail_options(requests)).to eq("width" => 640, "format" => "webp", "pages" => [1])
+    end
+
+    [
+      "width=63", "width=1201", "width=wide", "width=64.5", "format=gif", "format="
+    ].each do |query|
+      it "answers 400 as JSON for ?#{query} without calling the API" do
+        requests = call_demo(:get, "/documents/doc_1/thumbnails?#{query}", thumbnails)
+
+        expect(response).to have_http_status(400)
+        expect(response.media_type).to eq("application/json")
+        expect(JSON.parse(response.body)).to include("code" => "invalid_parameter", "status" => 400)
+        expect(requests).to be_empty
+      end
+    end
+  end
+end

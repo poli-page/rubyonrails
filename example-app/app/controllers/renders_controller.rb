@@ -5,6 +5,7 @@
 # ActionController::Live alters the entire controller's request lifecycle.
 class RendersController < ApplicationController
   include PoliPage::Rails::Renderable
+  include DemoInput
 
   # JSON / binary API surface — no HTML forms here. Same-origin fetches from
   # the demo UI don't send the CSRF token; for a true public JSON API we'd
@@ -13,13 +14,13 @@ class RendersController < ApplicationController
 
   # GET /render/pdf  — SDK demo step 1
   def pdf
-    bytes = PoliPage.client.render.pdf(**canonical_kwargs)
+    bytes = PoliPage.client.render.pdf(**demo_input)
     render_pdf(bytes, filename: "welcome.pdf", inline: true)
   end
 
   # POST /documents  — SDK demo step 5
   def document
-    descriptor = PoliPage.client.render.document(**canonical_kwargs)
+    descriptor = PoliPage.client.render.document(**demo_input)
     warm_up_preview_and_thumbnails(descriptor.document_id)
     render json: descriptor.to_h
   end
@@ -30,10 +31,7 @@ class RendersController < ApplicationController
   def render_file
     output = Rails.root.join("tmp", "poli-page", "welcome.pdf")
     FileUtils.mkdir_p(output.dirname)
-    PoliPage.client.render_to_file(
-      output.to_s,
-      **canonical_kwargs.merge(data: { name: "render_to_file demo" })
-    )
+    PoliPage.client.render_to_file(output.to_s, **demo_input)
     render json: { path: output.to_s, sizeBytes: File.size(output) }
   end
 
@@ -57,13 +55,5 @@ class RendersController < ApplicationController
     rescue StandardError
       # ignore — warm-up is best-effort
     end
-  end
-
-  def canonical_kwargs
-    {
-      project:  "getting-started",
-      template: "welcome",
-      data:     { name: params.fetch(:name, "Rails User") }
-    }
   end
 end

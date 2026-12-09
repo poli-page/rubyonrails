@@ -53,7 +53,7 @@ module PoliPage
       # recorded requests. The block gets the server's origin and returns the
       # responses (the contract's `{{mock}}` placeholder needs the origin).
       class ContractMockServer
-        Recorded = Struct.new(:verb, :target, :headers, keyword_init: true)
+        Recorded = Struct.new(:verb, :target, :headers, :body, keyword_init: true)
 
         attr_reader :origin
 
@@ -119,8 +119,8 @@ module PoliPage
           verb, target = line.split
           headers = read_headers(socket)
           length = headers.fetch("content-length", "0").to_i
-          socket.read(length) if length.positive?
-          Recorded.new(verb: verb, target: target, headers: headers)
+          body = length.positive? ? socket.read(length) : ""
+          Recorded.new(verb: verb, target: target, headers: headers, body: body)
         end
 
         def read_headers(socket)
