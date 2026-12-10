@@ -20,6 +20,7 @@ module PoliPage
           else
             require STAND_IN
           end
+          require File.join(EXAMPLE_APP, "app/controllers/concerns/demo_input.rb")
           %w[renders documents streams].each do |name|
             require File.join(EXAMPLE_APP, "app/controllers/#{name}_controller.rb")
           end

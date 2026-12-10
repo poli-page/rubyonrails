@@ -12,6 +12,9 @@ class DocumentsController < ApplicationController
 
   skip_forgery_protection
 
+  THUMBNAIL_WIDTHS  = (64..1200)
+  THUMBNAIL_FORMATS = %w[png jpeg webp].freeze
+
   # GET /documents/:id  — SDK demo step 6
   def show
     descriptor = PoliPage.client.documents.get(params[:id])
@@ -21,11 +24,15 @@ class DocumentsController < ApplicationController
 
   # GET /documents/:id/thumbnails  — SDK demo step 7
   def thumbnails
-    thumbs = PoliPage.client.documents.thumbnails(
-      params[:id],
-      width: 320, format: "png", pages: [1]
-    )
-    render json: thumbs.map(&:to_h)
+    width = thumbnail_width
+    # The query string only: `params[:format]` also carries the route's
+    # reserved `.json`-style extension, which must not be read as an image format.
+    format = request.query_parameters.fetch("format", "png")
+    return invalid_thumbnail_param("width must be an integer from #{THUMBNAIL_WIDTHS.min} to #{THUMBNAIL_WIDTHS.max}") unless width
+    return invalid_thumbnail_param("format must be one of #{THUMBNAIL_FORMATS.join(', ')}") unless THUMBNAIL_FORMATS.include?(format)
+
+    thumbs = PoliPage.client.documents.thumbnails(params[:id], width: width, format: format, pages: [1])
+    render json: JSON.generate(thumbs.map(&:to_h))
   end
 
   # GET /documents/:id/preview  — SDK demo step 8
@@ -47,5 +54,21 @@ class DocumentsController < ApplicationController
     PoliPage.client.render.pdf(
       project: "getting-started", template: "does-not-exist", data: {}
     )
+  end
+
+  private
+
+  # The optional ?width, 64 to 1200 (320 without it); nil when it is not an
+  # integer in that range.
+  def thumbnail_width
+    return 320 unless params.key?(:width)
+
+    width = Integer(params[:width].to_s, 10, exception: false)
+    width if width && THUMBNAIL_WIDTHS.cover?(width)
+  end
+
+  def invalid_thumbnail_param(message)
+    render json: JSON.generate({ code: "invalid_parameter", message: message, status: 400, requestId: nil }),
+           status: :bad_request
   end
 end

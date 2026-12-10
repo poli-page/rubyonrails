@@ -14,17 +14,14 @@
 # raises it again, Live logs it, and the client gets a short PDF.
 class StreamsController < ApplicationController
   include ActionController::Live
+  include DemoInput
 
   skip_forgery_protection
 
   # GET /render/stream  — SDK demo step 2
   def stream
     started = false
-    PoliPage.client.render.pdf_stream(
-      project:  "getting-started",
-      template: "welcome",
-      data:     { name: params.fetch(:name, "Rails User") }
-    ) do |chunk|
+    PoliPage.client.render.pdf_stream(**demo_input) do |chunk|
       start_pdf_response unless started
       started = true
       response.stream.write(chunk)
