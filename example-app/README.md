@@ -1,7 +1,10 @@
 # poli_page-rails example app
 
 A Rails 8 app that renders the `welcome` template of the `getting-started`
-project with [`poli_page-rails`](../README.md), behind a single-page demo at `/`.
+project with [`poli_page-rails`](../README.md), behind the Poli Page demo explorer at `/`: pick a call, edit its fields, run
+it and see its code and result. The page is the vendored kit in `public/poli-demo/`
+(not edited here); it reads `public/demo-manifest.json`, whose `code` for each
+call is the handler's own SDK call, checked by `spec/example_app/demo_spec.rb`.
 
 ```sh
 bundle install
@@ -15,7 +18,7 @@ bin/rails server
 | `GET /render/pdf` | `render.pdf`, answered as `application/pdf` |
 | `GET /render/stream` | `render.pdf_stream`, streamed |
 | `POST /render/file` | `render_to_file` into `tmp/poli-page/welcome.pdf` |
-| `POST /documents` | `render.document`, the descriptor as JSON |
+| `POST /documents` | `render.document`, the descriptor as JSON (plus `id`, the document's id) |
 | `GET /documents/:id` | `documents.get`, a `302` to the presigned PDF URL |
 | `GET /documents/:id/preview` | `documents.preview`, the HTML |
 | `GET /documents/:id/thumbnails` | `documents.thumbnails`, as JSON |

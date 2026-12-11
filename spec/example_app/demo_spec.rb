@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 # The example app's demo routes take project, template and name (and the
-# thumbnails' width and format) from the query, against a local mock API.
+# thumbnails' width and format) from the query, against a local mock API; the
+# demo page at / and its manifest describe those routes.
 
 require "rails_helper"
 
@@ -150,6 +151,77 @@ RSpec.describe "Example app: demo routes", type: :request do
         expect(JSON.parse(response.body)).to include("code" => "invalid_parameter", "status" => 400)
         expect(requests).to be_empty
       end
+    end
+  end
+
+  describe "the demo explorer" do
+    let(:example_app) { PoliPage::Rails::Test::ImplCaseRunner::EXAMPLE_APP }
+    let(:public_dir)  { File.join(example_app, "public") }
+    let(:manifest)    { JSON.parse(File.read(File.join(public_dir, "demo-manifest.json"))) }
+
+    def squish(text)
+      text.gsub(/\s+/, " ").strip
+    end
+
+    # The app's public folder, served by the file server the app has in front of its routes.
+    def public_file(path)
+      app = ActionDispatch::Static.new(->(_env) { [404, {}, []] }, public_dir)
+      Rack::MockRequest.new(app).get(path)
+    end
+
+    it "answers / with the kit page" do
+      get "/"
+
+      expect(response).to have_http_status(200)
+      expect(response.media_type).to eq("text/html")
+      expect(response.body).to eq(File.read(File.join(public_dir, "poli-demo", "index.html")))
+    end
+
+    it "serves the manifest and the kit's files from the public folder" do
+      expect(public_file("/demo-manifest.json").status).to eq(200)
+      expect(JSON.parse(public_file("/demo-manifest.json").body)).to eq(manifest)
+      expect(public_file("/poli-demo/demo.js").status).to eq(200)
+    end
+
+    it "lists one call per route of the app" do
+      expect(manifest.values_at("framework", "docs")).to eq(["Rails", "https://poli-page.github.io/rubyonrails/"])
+      expect(manifest.fetch("calls").map { |call| call.values_at("method", "route") }).to eq(
+        [["GET", "/render/pdf"], ["GET", "/render/stream"], ["POST", "/render/file"], ["POST", "/documents"],
+         ["GET", "/documents/{id}"], ["GET", "/documents/{id}/preview"], ["GET", "/documents/{id}/thumbnails"],
+         ["DELETE", "/documents/{id}"], ["GET", "/errors/not-found"]]
+      )
+    end
+
+    it "names the package at the version the app pins" do
+      pinned = File.read(File.join(example_app, "Gemfile.lock"))[/^    poli-page \((\S+)\)$/, 1]
+
+      expect(manifest.values_at("package", "version")).to eq(["poli-page", pinned])
+    end
+
+    it "shows, for every call, code found verbatim in the controllers" do
+      files = Dir[File.join(example_app, "app/controllers/**/*.rb")]
+      source = squish(files.map { |file| File.read(file) }.join("\n"))
+
+      manifest.fetch("calls").each do |call|
+        expect(call.fetch("code")).not_to be_empty
+        expect(source).to include(squish(call.fetch("code"))), "the code of #{call.fetch("id")} is not in a controller"
+      end
+    end
+
+    it "matches every file of the kit to its stamp" do
+      stamp = JSON.parse(File.read(File.join(public_dir, "poli-demo", "STAMP.json")))
+
+      expect(stamp.fetch("files")).not_to be_empty
+      stamp.fetch("files").each do |path, sha256|
+        expect(Digest::SHA256.file(File.join(public_dir, "poli-demo", path)).hexdigest).to eq(sha256), path
+      end
+    end
+
+    it "gives the explorer the id of the stored document" do
+      requests = call_demo(:post, "/documents", pdf_responses)
+
+      expect(requests).not_to be_empty
+      expect(JSON.parse(response.body)).to include("id" => "doc_1", "document_id" => "doc_1")
     end
   end
 end

@@ -19,10 +19,12 @@ class RendersController < ApplicationController
   end
 
   # POST /documents  — SDK demo step 5
+  # The descriptor as JSON, plus `id`: the demo page reads the stored
+  # document's id from it.
   def document
     descriptor = PoliPage.client.render.document(**demo_input)
     warm_up_preview_and_thumbnails(descriptor.document_id)
-    render json: JSON.generate(descriptor.to_h)
+    render json: JSON.generate({ id: descriptor.document_id }.merge(descriptor.to_h))
   end
 
   # POST /render/file  — SDK demo step 3 (render_to_file)

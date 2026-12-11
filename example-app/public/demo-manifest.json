@@ -1,0 +1,123 @@
+{
+  "framework": "Rails",
+  "package": "poli-page",
+  "version": "0.17.0",
+  "docs": "https://poli-page.github.io/rubyonrails/",
+  "calls": [
+    {
+      "id": "render-pdf",
+      "group": "Render",
+      "label": "PDF",
+      "call": "render.pdf",
+      "method": "GET",
+      "route": "/render/pdf",
+      "fields": [
+        "project",
+        "template",
+        "name"
+      ],
+      "code": "bytes = PoliPage.client.render.pdf(**demo_input)\nrender_pdf(bytes, filename: \"welcome.pdf\", inline: true)"
+    },
+    {
+      "id": "render-stream",
+      "group": "Render",
+      "label": "Stream",
+      "call": "render.pdf_stream",
+      "method": "GET",
+      "route": "/render/stream",
+      "fields": [
+        "project",
+        "template",
+        "name"
+      ],
+      "code": "PoliPage.client.render.pdf_stream(**demo_input) do |chunk|\n  start_pdf_response unless started\n  started = true\n  response.stream.write(chunk)\nend"
+    },
+    {
+      "id": "render-file",
+      "group": "Render",
+      "label": "File",
+      "call": "render_to_file",
+      "method": "POST",
+      "route": "/render/file",
+      "fields": [
+        "project",
+        "template",
+        "name"
+      ],
+      "code": "output = Rails.root.join(\"tmp\", \"poli-page\", \"welcome.pdf\")\nFileUtils.mkdir_p(output.dirname)\nPoliPage.client.render_to_file(output.to_s, **demo_input)\nrender json: JSON.generate({ path: output.to_s, sizeBytes: File.size(output) })"
+    },
+    {
+      "id": "document-store",
+      "group": "Documents",
+      "label": "Store",
+      "call": "render.document",
+      "method": "POST",
+      "route": "/documents",
+      "fields": [
+        "project",
+        "template",
+        "name"
+      ],
+      "code": "descriptor = PoliPage.client.render.document(**demo_input)\nwarm_up_preview_and_thumbnails(descriptor.document_id)\nrender json: JSON.generate({ id: descriptor.document_id }.merge(descriptor.to_h))",
+      "storesDocument": true
+    },
+    {
+      "id": "document-get",
+      "group": "Documents",
+      "label": "Get",
+      "call": "documents.get",
+      "method": "GET",
+      "route": "/documents/{id}",
+      "fields": [],
+      "code": "descriptor = PoliPage.client.documents.get(params[:id])\nresponse.headers[\"Cache-Control\"] = \"private, no-store\"\nredirect_to descriptor.presigned_pdf_url, status: :found, allow_other_host: true",
+      "needsDocument": true
+    },
+    {
+      "id": "document-preview",
+      "group": "Documents",
+      "label": "Preview",
+      "call": "documents.preview",
+      "method": "GET",
+      "route": "/documents/{id}/preview",
+      "fields": [],
+      "code": "render_preview(PoliPage.client.documents.preview(params[:id]))",
+      "needsDocument": true
+    },
+    {
+      "id": "document-thumbnails",
+      "group": "Documents",
+      "label": "Thumbnails",
+      "call": "documents.thumbnails",
+      "method": "GET",
+      "route": "/documents/{id}/thumbnails",
+      "fields": [
+        "width",
+        "format"
+      ],
+      "code": "thumbs = PoliPage.client.documents.thumbnails(params[:id], width: width, format: format, pages: [1])\nrender json: JSON.generate(thumbs.map(&:to_h))",
+      "needsDocument": true
+    },
+    {
+      "id": "document-delete",
+      "group": "Documents",
+      "label": "Delete",
+      "call": "documents.delete",
+      "method": "DELETE",
+      "route": "/documents/{id}",
+      "fields": [],
+      "code": "PoliPage.client.documents.delete(params[:id])\nhead :no_content",
+      "needsDocument": true,
+      "deletesDocument": true
+    },
+    {
+      "id": "error-not-found",
+      "group": "Errors",
+      "label": "Not found",
+      "call": "render.pdf",
+      "method": "GET",
+      "route": "/errors/not-found",
+      "fields": [],
+      "code": "PoliPage.client.render.pdf(\n  project: \"getting-started\", template: \"does-not-exist\", data: {}\n)"
+    }
+  ]
+}
