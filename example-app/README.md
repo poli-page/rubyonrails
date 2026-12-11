@@ -32,6 +32,18 @@ The four render routes (`GET /render/pdf`, `GET /render/stream`,
 320) and `format` (`png`, `jpeg` or `webp`, default `png`); a value out of range
 answers `400` as JSON.
 
+Known limits of the explorer page, which is the vendored kit and not edited here:
+
+- Its **Get** call runs `fetch` on `GET /documents/:id`, a `302` to the storage
+  host's presigned PDF URL. A browser only exposes that response if the storage
+  host sends CORS headers; if it does not, the call shows as failed even though
+  the route answered correctly. Open the URL in a tab to check it.
+- The kit labels the empty thumbnails format `default (jpeg)`; this app's default
+  is `png` (see above), so a run with the field left empty returns PNG.
+- `config/environments/production.rb` gives every public file a one-year cache
+  header, but `demo-manifest.json` and `poli-demo/demo.js` / `demo.css` are not
+  digest stamped: clear the browser cache after updating them.
+
 Errors reach the gem's default error handler, which answers
 `{ code, message, status, requestId }` as JSON. `bin/rake demo:render_to_file`
 runs `render_to_file` from the command line. If your organization renamed or
