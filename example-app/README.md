@@ -1,7 +1,10 @@
 # poli_page-rails example app
 
 A Rails 8 app that renders the `welcome` template of the `getting-started`
-project with [`poli_page-rails`](../README.md), behind a single-page demo at `/`.
+project with [`poli_page-rails`](../README.md), behind the Poli Page demo explorer at `/`: pick a call, edit its fields, run
+it and see its code and result. The page is the vendored kit in `public/poli-demo/`
+(not edited here); it reads `public/demo-manifest.json`, whose `code` for each
+call is the handler's own SDK call, checked by `spec/example_app/demo_spec.rb`.
 
 ```sh
 bundle install
@@ -15,7 +18,7 @@ bin/rails server
 | `GET /render/pdf` | `render.pdf`, answered as `application/pdf` |
 | `GET /render/stream` | `render.pdf_stream`, streamed |
 | `POST /render/file` | `render_to_file` into `tmp/poli-page/welcome.pdf` |
-| `POST /documents` | `render.document`, the descriptor as JSON |
+| `POST /documents` | `render.document`, the descriptor as JSON (plus `id`, the document's id) |
 | `GET /documents/:id` | `documents.get`, a `302` to the presigned PDF URL |
 | `GET /documents/:id/preview` | `documents.preview`, the HTML |
 | `GET /documents/:id/thumbnails` | `documents.thumbnails`, as JSON |
@@ -28,6 +31,18 @@ The four render routes (`GET /render/pdf`, `GET /render/stream`,
 `SDK Demo`. `GET /documents/:id/thumbnails` reads `width` (64 to 1200, default
 320) and `format` (`png`, `jpeg` or `webp`, default `png`); a value out of range
 answers `400` as JSON.
+
+Known limits of the explorer page, which is the vendored kit and not edited here:
+
+- Its **Get** call runs `fetch` on `GET /documents/:id`, a `302` to the storage
+  host's presigned PDF URL. A browser only exposes that response if the storage
+  host sends CORS headers; if it does not, the call shows as failed even though
+  the route answered correctly. Open the URL in a tab to check it.
+- The kit labels the empty thumbnails format `default (jpeg)`; this app's default
+  is `png` (see above), so a run with the field left empty returns PNG.
+- `config/environments/production.rb` gives every public file a one-year cache
+  header, but `demo-manifest.json` and `poli-demo/demo.js` / `demo.css` are not
+  digest stamped: clear the browser cache after updating them.
 
 Errors reach the gem's default error handler, which answers
 `{ code, message, status, requestId }` as JSON. `bin/rake demo:render_to_file`

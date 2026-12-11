@@ -6,6 +6,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+
+- Example app: `/` serves the shared Poli Page demo explorer (`public/poli-demo/`,
+  reading `public/demo-manifest.json`) instead of its own page; `POST /documents`
+  also answers `id`, the document's id. The unused layout and `ApplicationHelper`
+  are removed.
+
 ## [0.17.0] - 2026-12-01
 
 Requires the `poli-page` SDK 0.17 (`~> 0.17.0`, that is `>= 0.17.0, < 0.18`)
