@@ -50,7 +50,7 @@ jobs:
           bundle exec rbs -I sig validate
       - name: API contract
         id: contract
-        uses: poli-page/api-contract@660140865959faabd9bff1c2cef46b78b471f828 # v0.17.0
+        uses: poli-page/api-contract@46f756fbed20bffb101f126a1b8eb358c94cab6c # v0.20.0
       - name: Specs
         # Includes spec/contract (the API contract's integration cases against
         # the example app); spec/integration needs the real API and runs in
@@ -120,7 +120,7 @@ jobs:
       - name: API contract
         id: contract
         if: steps.key.outputs.present == 'true'
-        uses: poli-page/api-contract@660140865959faabd9bff1c2cef46b78b471f828 # v0.17.0
+        uses: poli-page/api-contract@46f756fbed20bffb101f126a1b8eb358c94cab6c # v0.20.0
       - name: Live API spec (sandbox key)
         if: steps.key.outputs.present == 'true'
         env:
