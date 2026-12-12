@@ -9,6 +9,8 @@ import {
   enforcePageShape,
   canonicalSlugs,
 } from './src/preset/index.js';
+import { PROFILES } from './src/preset/profiles.js';
+import { withTheme } from './src/preset/theme/with-theme.js';
 
 // The preset lives at docs/src/preset/. It's vendored from the
 // sdk-docs-preset reference repo; see docs/src/preset/README.md.
@@ -16,6 +18,13 @@ import {
 // components (e.g. `@preset/components/ApiKeyCallout.astro`) and the
 // shared CSS path (`@preset/styles/poli-page.css`).
 const presetRoot = fileURLToPath(new URL('./src/preset', import.meta.url));
+
+// This site has no home page (`/` redirects to Install), but the vendored
+// integration profile still lists `index.mdx` as required. Drop that one entry
+// here, in the config, since nothing under src/preset/ is edited by hand.
+PROFILES.integration.requiredPages = PROFILES.integration.requiredPages.filter(
+  (page) => page !== 'index.mdx',
+);
 
 // The page-set lint, with the integration profile. It goes in both places:
 // `markdown.processor` lints `.md` pages, `mdx()` lints `.mdx` pages.
@@ -26,6 +35,8 @@ const lint = [enforcePageShape, [canonicalSlugs, { profile: 'integration' }]];
 export default defineConfig({
   site: 'https://poli-page.github.io',
   base: '/rubyonrails',
+  // The site has no home page: `/` opens on Install.
+  redirects: { '/': '/rubyonrails/getting-started/install/' },
   vite: {
     resolve: {
       alias: { '@preset': presetRoot },
@@ -36,13 +47,15 @@ export default defineConfig({
   },
   integrations: [
     starlight(
-      polipagePreset({
-        profile: 'integration',
-        framework: 'Rails',
-        repo: 'poli-page/rubyonrails',
-      }),
+      withTheme(
+        polipagePreset({
+          profile: 'integration',
+          framework: 'Rails',
+          repo: 'poli-page/rubyonrails',
+        }),
+      ),
     ),
     // After starlight(), so Starlight uses this mdx() instead of its own.
-    mdx({ optimize: true, remarkPlugins: lint }),
+    mdx({ optimize: true, gfm: true, remarkPlugins: lint }),
   ],
 });

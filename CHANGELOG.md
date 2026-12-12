@@ -8,6 +8,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Docs: the site uses the Poli Page theme (blue accent, IBM Plex, site switcher
+  header) and `/` redirects to the Install page; Markdown tables render on
+  `.mdx` pages.
 - Example app: `/` serves the shared Poli Page demo explorer (`public/poli-demo/`,
   reading `public/demo-manifest.json`) instead of its own page; `POST /documents`
   also answers `id`, the document's id. The unused layout and `ApplicationHelper`
