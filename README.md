@@ -254,7 +254,7 @@ bundle exec appraisal rails-8.0 rspec --exclude-pattern "spec/integration/**/*"
 
 ### Contract tests
 
-`spec/contract/impl_contract_spec.rb` runs the integration cases of the [Poli Page API contract](https://github.com/poli-page/api-contract) against the example app's controllers, routes and initializer, with the SDK pointed at a local mock server. CI runs them on every Ruby and Rails version of the matrix, against the contract version pinned in `.github/workflows/ci.yml`. Locally, download a `contract.json` and run:
+`spec/contract/impl_contract_spec.rb` runs the integration cases of the [Poli Page API contract](https://github.com/poli-page/api-contract) against the example app's controllers, routes and initializer, with the SDK pointed at a local mock server. CI runs them on every Ruby and Rails version of the matrix, against the contract version pinned in `api-contract.pin`. Locally, download a `contract.json` and run:
 
 ```sh
 POLI_CONTRACT=<path to contract.json> bundle exec rspec spec/contract
