@@ -13,7 +13,7 @@ bare `~> 0.17` would allow every later 0.x). Patch numbers are free: a fix to th
 patch, whatever the API's or the SDK's patch. A change of the API contract, a new feature, and a
 raise of the minimum Ruby or Rails version are each a minor. The gem may skip minors when it has
 nothing to ship for one. The release workflow refuses a tag whose major.minor differs from the
-contract version pinned in `.github/workflows/ci.yml` or from the `poli-page` requirement in
+contract version pinned in `api-contract.pin` or from the `poli-page` requirement in
 `poli_page-rails.gemspec` and `example-app/Gemfile`.
 
 ## How a release runs
@@ -24,7 +24,7 @@ What the workflow does on a tag push:
    `lib/poli_page/rails/version.rb`, `CHANGELOG.md` has a `## [X.Y.Z]` section, and
    `example-app/Gemfile.lock` locks `poli_page-rails (X.Y.Z)`. Then
    `scripts/check-release-versions.sh` requires the pinned API contract commit to carry a stable
-   tag `vX.Y.Z` of the tag's major.minor (the `# vX.Y.Z` comment next to the pin is not trusted,
+   tag `vX.Y.Z` of the tag's major.minor (the `vX.Y.Z` label next to the commit is not trusted,
    and every workflow must pin the same commit), and `poli-page` to be required as `~> X.Y.Z` of
    the tag's major.minor. The error names both versions.
 2. **gates**: the CI suite on every supported Ruby (3.2, 3.3, 3.4) and Rails (7.0, 7.1, 7.2, 8.0):
@@ -94,7 +94,7 @@ owner, so sending it on every release does no harm. Add co-owners with
    `poli_page-rails (X.Y.Z)` line of `example-app/Gemfile.lock` (`cd example-app && bundle lock`).
    For a new minor `X.Y`: require `poli-page` `~> X.Y.0` in `poli_page-rails.gemspec` and
    `example-app/Gemfile` (then `bundle lock` again), pin the API contract's `vX.Y.Z` commit in
-   `.github/workflows/ci.yml` and `.github/workflows/release.yml`, update the compatibility table
+   `api-contract.pin`, update the compatibility table
    in `README.md`, and check it all with `./scripts/check-release-versions.sh X.Y.Z` (it needs Ruby
    and network access to list the contract's tags).
 2. Open a PR, wait for CI to pass, and merge it into `main`.

@@ -9,10 +9,9 @@
 #   - fails unless poli_page-rails.gemspec and example-app/Gemfile require
 #     poli-page as `~> X.Y.Z` with the release's major.minor (RubyGems reads
 #     `~> 0.13.0` as `>= 0.13.0, < 0.14`; `~> 0.13` would allow 0.14 and up);
-#   - reads the contract commit pinned in .github/workflows/ci.yml (never its
-#     `# vX.Y.Z` comment), checks that every workflow pins that same commit,
-#     lists the contract repository's tags, and fails unless that commit
-#     carries a stable tag vX.Y.Z with the release's major.minor.
+#   - reads the contract commit pinned in api-contract.pin (never its `vX.Y.Z`
+#     label), lists the contract repository's tags, and fails unless that
+#     commit carries a stable tag vX.Y.Z with the release's major.minor.
 # Patch numbers are free.
 #
 # Run by the release workflow. API_CONTRACT_REMOTE overrides the contract
@@ -21,9 +20,7 @@
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-WORKFLOW="$REPO_ROOT/.github/workflows/ci.yml"
 REMOTE="${API_CONTRACT_REMOTE:-https://github.com/poli-page/api-contract.git}"
-PIN_PATTERN='s|.*uses: poli-page/api-contract@\([0-9a-f]\{40\}\).*|\1|p'
 
 fail() { echo "check-release-versions: $1" >&2; exit 1; }
 
@@ -66,17 +63,9 @@ for manifest in poli_page-rails.gemspec example-app/Gemfile; do
 done
 echo "poli-page ~> $release_minor.0 is required, matching release v$version"
 
-contract_sha="$(sed -n "$PIN_PATTERN" "$WORKFLOW" | head -n 1)"
-[ -n "$contract_sha" ] || fail "no poli-page/api-contract pin found in .github/workflows/ci.yml"
-
-# The release workflow runs the contract suite with its own pin: it must be
-# the commit the check reads.
-for workflow in "$REPO_ROOT"/.github/workflows/*.yml; do
-  while IFS= read -r pin; do
-    [ "$pin" = "$contract_sha" ] ||
-      fail "$(basename "$workflow") pins the API contract ${pin:0:8}, but ci.yml pins ${contract_sha:0:8}: pin the same commit in both"
-  done < <(sed -n "$PIN_PATTERN" "$workflow")
-done
+# The first line of api-contract.pin: "<40-hex commit> vX.Y.Z", read by every workflow that runs the contract.
+contract_sha="$(sed -n '1s/^\([0-9a-f]\{40\}\) v[0-9][0-9A-Za-z.-]*$/\1/p' "$REPO_ROOT/api-contract.pin" 2>/dev/null || true)"
+[ -n "$contract_sha" ] || fail "api-contract.pin: the first line must be '<40-hex commit> vX.Y.Z'"
 
 tags="$(git ls-remote --tags "$REMOTE")" || fail "cannot list the tags of $REMOTE"
 
