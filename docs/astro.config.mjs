@@ -26,8 +26,9 @@ PROFILES.integration.requiredPages = PROFILES.integration.requiredPages.filter(
   (page) => page !== 'index.mdx',
 );
 
-// The page-set lint, with the integration profile. It goes in both places:
-// `markdown.processor` lints `.md` pages, `mdx()` lints `.mdx` pages.
+// The page-set lint, with the integration profile. It runs in
+// `markdown.processor`: `.md` pages use it, and `mdx()` inherits it for `.mdx`
+// pages (mdx 8 deprecates its own `remarkPlugins` option).
 const lint = [enforcePageShape, [canonicalSlugs, { profile: 'integration' }]];
 
 // Run `astro build` from this folder (`npm run build` in docs/): the preset
@@ -56,6 +57,6 @@ export default defineConfig({
       ),
     ),
     // After starlight(), so Starlight uses this mdx() instead of its own.
-    mdx({ optimize: true, gfm: true, remarkPlugins: lint }),
+    mdx({ optimize: true, gfm: true }),
   ],
 });
