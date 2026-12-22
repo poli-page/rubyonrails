@@ -11,6 +11,7 @@ import {
 } from './src/preset/index.js';
 import { PROFILES } from './src/preset/profiles.js';
 import { withTheme } from './src/preset/theme/with-theme.js';
+import { rehypeInlineCodeBreaks } from './src/preset/theme/inline-code-breaks.js';
 
 // The preset lives at docs/src/preset/. It's vendored from the
 // sdk-docs-preset reference repo; see docs/src/preset/README.md.
@@ -28,7 +29,9 @@ PROFILES.integration.requiredPages = PROFILES.integration.requiredPages.filter(
 
 // The page-set lint, with the integration profile. It runs in
 // `markdown.processor`: `.md` pages use it, and `mdx()` inherits it for `.mdx`
-// pages (mdx 8 deprecates its own `remarkPlugins` option).
+// pages (mdx 8 deprecates its own `remarkPlugins` option). The theme's rehype
+// plugin goes there too: `rehypePlugins` on `mdx()` would replace the
+// processor's list, dropping Expressive Code and the heading anchors.
 const lint = [enforcePageShape, [canonicalSlugs, { profile: 'integration' }]];
 
 // Run `astro build` from this folder (`npm run build` in docs/): the preset
@@ -44,7 +47,10 @@ export default defineConfig({
     },
   },
   markdown: {
-    processor: unified({ remarkPlugins: lint }),
+    processor: unified({
+      remarkPlugins: lint,
+      rehypePlugins: [rehypeInlineCodeBreaks],
+    }),
   },
   integrations: [
     starlight(
