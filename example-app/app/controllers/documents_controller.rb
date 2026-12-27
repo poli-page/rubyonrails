@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# show and the JSON actions use PoliPage.client directly (a hand-built 302 and
-# JSON) to show that style works without the concern; preview goes through
-# the Renderable concern's render_preview.
+# show and preview go through the Renderable concern (redirect_to_document and
+# render_preview); the JSON actions use PoliPage.client directly, to show that
+# style works without the concern.
 #
 # No rescue here: a PoliPage::Error raised by any action is answered by the
 # gem's default error handler (PoliPage::Rails::ErrorHandler) with the
@@ -18,9 +18,7 @@ class DocumentsController < ApplicationController
 
   # GET /documents/:id  — SDK demo step 6
   def show
-    descriptor = PoliPage.client.documents.get(params[:id])
-    response.headers["Cache-Control"] = "private, no-store"
-    redirect_to descriptor.presigned_pdf_url, status: :found, allow_other_host: true
+    redirect_to_document(PoliPage.client.documents.get(params[:id]))
   end
 
   # GET /documents/:id/thumbnails  — SDK demo step 7

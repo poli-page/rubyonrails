@@ -20,6 +20,10 @@ import { rehypeInlineCodeBreaks } from './src/preset/theme/inline-code-breaks.js
 // shared CSS path (`@preset/styles/poli-page.css`).
 const presetRoot = fileURLToPath(new URL('./src/preset', import.meta.url));
 
+// The pages show the example app's own files, imported as `@example-app/...?raw`:
+// the contract tests run that code.
+const exampleAppRoot = fileURLToPath(new URL('../example-app', import.meta.url));
+
 // This site has no home page (`/` redirects to Install), but the vendored
 // integration profile still lists `index.mdx` as required. Drop that one entry
 // here, in the config, since nothing under src/preset/ is edited by hand.
@@ -43,7 +47,7 @@ export default defineConfig({
   redirects: { '/': '/rubyonrails/getting-started/install/' },
   vite: {
     resolve: {
-      alias: { '@preset': presetRoot },
+      alias: { '@preset': presetRoot, '@example-app': exampleAppRoot },
     },
   },
   markdown: {

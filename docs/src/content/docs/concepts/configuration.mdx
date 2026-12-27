@@ -3,7 +3,8 @@ title: Configuration
 description: Every option of Rails.application.config.poli_page, its default and the range the gem validates.
 ---
 
-import { Aside } from '@astrojs/starlight/components';
+import { Aside, Code } from '@astrojs/starlight/components';
+import initializer from '@example-app/config/initializers/poli_page.rb?raw';
 
 The settings live on `Rails.application.config.poli_page`, a `PoliPage::Rails::Configuration` that the Railtie creates at boot. You set them in `config/initializers/poli_page.rb`, which `bin/rails generate poli_page:install` writes. Only `api_key` is required. A setting left `nil` falls to the SDK's own default.
 
@@ -38,16 +39,9 @@ Setting `on_retry` or `on_error` replaces the notifications bridge for that hook
 
 ## Example
 
-```ruby
-# config/initializers/poli_page.rb
-Rails.application.config.poli_page.tap do |c|
-  c.api_key     = ENV.fetch("POLI_PAGE_API_KEY")
-  c.base_url    = ENV["POLI_PAGE_BASE_URL"]
-  c.timeout     = 30.0
-  c.max_retries = 3
-  c.retry_delay = 0.5
-end
-```
+The example app's initializer reads the key, and the base URL when one is set, from the environment. Its commented lines show the optional settings.
+
+<Code code={initializer} lang="ruby" title="config/initializers/poli_page.rb" />
 
 ## See also
 

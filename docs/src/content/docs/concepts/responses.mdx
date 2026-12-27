@@ -3,6 +3,9 @@ title: Responses
 description: Send PDF bytes, an HTML preview or a redirect from a controller with the Renderable concern.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import documentsController from '@example-app/app/controllers/documents_controller.rb?raw';
+
 `PoliPage::Rails::Renderable` is a controller concern with three helpers: `render_pdf`, `render_preview` and `redirect_to_document`. Each one sets the headers that keep a rendered document out of shared caches.
 
 ## PDF
@@ -31,20 +34,9 @@ The gem has no streaming helper. To stream, include `ActionController::Live` in 
 
 ## Example
 
-```ruby
-# app/controllers/documents_controller.rb
-class DocumentsController < ApplicationController
-  include PoliPage::Rails::Renderable
+In the example app's `DocumentsController`, `show` redirects to the stored PDF and `preview` answers the stored HTML. For `render_pdf`, see the [Quick start](../../getting-started/quick-start/). The `DemoJson` concern serves the app's JSON actions and `skip_forgery_protection` its `DELETE` action: leave both out if you copy only `show` and `preview`.
 
-  def show
-    redirect_to_document(PoliPage.client.documents.get(params[:id]))
-  end
-
-  def preview
-    render_preview(PoliPage.client.documents.preview(params[:id]))
-  end
-end
-```
+<Code code={documentsController} lang="ruby" title="app/controllers/documents_controller.rb" />
 
 ## See also
 

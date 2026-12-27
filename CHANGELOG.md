@@ -28,6 +28,13 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `GET /documents/:id/proof`, `GET /documents/:id/verify` and `GET /me`. The
   contract tests check its manifest against the contract's demo routes with
   `check-consumer.py`, so they need `curl`, `python3` and network access.
+- Docs: the Install, Quick start, Configuration, Client access and Responses
+  pages show code imported from the example app, and the README links to it
+  instead of holding Ruby of its own. The contract tests also check that both
+  name every demo route (`check-consumer.py docs`), which needs the git history
+  and the release tags.
+- Example app: `GET /documents/:id` redirects with `redirect_to_document`; its
+  answer is unchanged.
 
 ## [0.17.0] - 2026-12-01
 

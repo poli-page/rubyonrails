@@ -40,18 +40,10 @@ This gem wires the official [`poli-page`](https://rubygems.org/gems/poli-page) R
 
 ## Install
 
-Add the gem to your `Gemfile`:
+Add the gem to your app, then run the generator:
 
-```ruby
-# Gemfile
-gem "poli_page-rails", "~> 0.17.0"
-```
-
-Then run:
-
-```ruby
-# shell
-bundle install
+```sh
+bundle add poli_page-rails --version "~> 0.17.0"
 bin/rails generate poli_page:install
 ```
 
@@ -73,24 +65,7 @@ The API is the only authority on keys. The gem raises `ConfigurationError` only 
 
 ## Quick start
 
-Return a generated PDF from any controller action.
-
-```ruby
-# app/controllers/invoices_controller.rb
-class InvoicesController < ApplicationController
-  include PoliPage::Rails::Renderable
-
-  def show
-    invoice = Invoice.find(params[:id])
-    bytes = PoliPage.client.render.pdf(
-      project:  "billing",
-      template: "invoice",
-      data:     invoice.to_template_data
-    )
-    render_pdf(bytes, filename: "#{invoice.number}.pdf", inline: false)
-  end
-end
-```
+Return a generated PDF from any controller action: include `PoliPage::Rails::Renderable` in the controller, get the bytes from `PoliPage.client.render.pdf`, and answer them with `render_pdf(bytes, filename:, inline:)`. The example app's [`RendersController`](./example-app/app/controllers/renders_controller.rb) does this in its `pdf` action, and the [Quick start](https://poli-page.github.io/rubyonrails/getting-started/quick-start/) shows it.
 
 `render_pdf` sets `Content-Type: application/pdf`, `Cache-Control: private, no-store`, `X-Content-Type-Options: nosniff`, and an RFC 5987 / RFC 6266 `Content-Disposition` that round-trips non-ASCII filenames.
 
@@ -114,14 +89,7 @@ Every key is optional except `api_key`. The SDK's own defaults apply when a valu
 | `on_error` | bridge | Custom callable. Setting it replaces the notifications bridge. |
 | `error_handler` | `true` | Set to `false` to leave out the default error handler (see [Default error handler](#default-error-handler)). |
 
-A minimal initializer:
-
-```ruby
-# config/initializers/poli_page.rb
-Rails.application.config.poli_page.tap do |c|
-  c.api_key = ENV.fetch("POLI_PAGE_API_KEY")
-end
-```
+The generator writes the initializer. The [example app's](./example-app/config/initializers/poli_page.rb) reads the key from `POLI_PAGE_API_KEY` and lists the optional settings.
 
 Configuration is validated lazily on the first `PoliPage.client` call, so `assets:precompile` and `db:create` keep working in containers that have no secrets at boot.
 
@@ -156,22 +124,7 @@ A `PoliPage::Error` you do not rescue reaches the [default error handler](#defau
 
 This gem adds one Rails-specific error: `PoliPage::Rails::ConfigurationError`, raised by `ConfigurationValidator` on the first `PoliPage.client` call when the initializer is invalid. It inherits from `PoliPage::Error`, so a single `rescue PoliPage::Error` catches everything.
 
-```ruby
-# app/controllers/invoices_controller.rb
-def show
-  bytes = PoliPage.client.render.pdf(project: "billing", template: "invoice", data: invoice_data)
-  render_pdf(bytes, filename: "invoice.pdf")
-rescue PoliPage::ValidationError => e
-  Rails.logger.warn("PoliPage validation failed: #{e.message}")
-  head :unprocessable_entity
-rescue PoliPage::RateLimitError
-  head :too_many_requests
-rescue PoliPage::AuthenticationError, PoliPage::PermissionDeniedError
-  head :forbidden
-rescue PoliPage::ConnectionError, PoliPage::TimeoutError
-  head :bad_gateway
-end
-```
+To answer a category your own way, rescue its class in the action or with `rescue_from` (see [Errors](https://poli-page.github.io/rubyonrails/production/errors/)).
 
 ### Default error handler
 
@@ -195,14 +148,7 @@ So that an error before the first byte still gets the JSON answer, in a Live act
 
 The example app's `StreamsController` does both.
 
-A `rescue_from` in your own controllers (for `PoliPage::Error`, one of its subclasses, or `StandardError`) takes precedence, as usual in Rails. To leave the handler out entirely:
-
-```ruby
-# config/initializers/poli_page.rb
-Rails.application.config.poli_page.tap do |c|
-  c.error_handler = false
-end
-```
+A `rescue_from` in your own controllers (for `PoliPage::Error`, one of its subclasses, or `StandardError`) takes precedence, as usual in Rails. To leave the handler out entirely, set `c.error_handler = false` in `config/initializers/poli_page.rb`.
 
 The value must be `true` or `false`; the app refuses to boot with anything else.
 
@@ -210,8 +156,23 @@ The value must be `true` or `false`; the app refuses to boot with anything else.
 
 A runnable Rails 8 app lives in [`example-app/`](./example-app). It exercises every public SDK method behind a single-page UI and ships a `bin/rake demo:render_to_file` task for the `render_to_file` SDK path. It renders the `welcome` template of the `getting-started` project, which every organization has in its `sandbox` environment. Its routes follow the Poli Page demo contract: `GET /render/pdf` answers the PDF, `GET /documents/:id` redirects (`302`) to the document's presigned PDF URL, and `GET /errors/not-found` renders the template `does-not-exist`, so the default error handler answers `404` with the `TEMPLATE_NOT_FOUND` error's code, message, status and request id. If your organization renamed or removed `getting-started` from `sandbox`, the renders answer `404 PROJECT_NOT_FOUND` or `PROJECT_NOT_IN_ENVIRONMENT`: use a fresh organization.
 
-```ruby
-# shell
+| Route | SDK call |
+| --- | --- |
+| `GET /render/pdf` | `render.pdf` |
+| `GET /render/stream` | `render.pdf_stream` |
+| `GET /render/preview` | `render.preview` |
+| `POST /render/file` | `render_to_file` |
+| `POST /documents` | `render.document` |
+| `GET /documents/:id` | `documents.get` |
+| `GET /documents/:id/preview` | `documents.preview` |
+| `GET /documents/:id/thumbnails` | `documents.thumbnails` |
+| `GET /documents/:id/proof` | `documents.proof` |
+| `GET /documents/:id/verify` | `documents.verify` |
+| `DELETE /documents/:id` | `documents.delete` |
+| `GET /me` | `auth.whoami` |
+| `GET /errors/not-found` | `render.pdf` of a missing template |
+
+```sh
 cd example-app
 bundle install
 export POLI_PAGE_API_KEY=pp_sandbox_...           # a sandbox key
@@ -223,7 +184,7 @@ bin/rails server
 
 - ActiveSupport::Notifications — subscribe to `poli_page.retry` and `poli_page.error` for logging, metrics, and alerting ([Observability](https://poli-page.github.io/rubyonrails/production/observability/)).
 - Filename encoding — how `PoliPage::Rails::FilenameEncoder` produces RFC 5987 `Content-Disposition` values for non-ASCII names ([Responses](https://poli-page.github.io/rubyonrails/concepts/responses/)).
-- Background rendering — running renders through Active Job for slow templates ([Client access](https://poli-page.github.io/rubyonrails/concepts/client-access/) has a job example).
+- Outside a request — `PoliPage.client` also works in jobs, services and rake tasks ([Client access](https://poli-page.github.io/rubyonrails/concepts/client-access/) shows a rake task).
 - Testing helpers — stubbing `PoliPage.client` in request specs and system tests ([Testing](https://poli-page.github.io/rubyonrails/production/testing/)).
 
 ## Compatibility
@@ -262,7 +223,9 @@ POLI_CONTRACT=<path to contract.json> bundle exec rspec spec/contract
 
 Every integration case has to pass, and the run fails without `POLI_CONTRACT`. That includes a plain `bundle exec rspec`.
 
-The same file checks that `example-app/public/demo-manifest.json` lists exactly the contract's demo routes, plus `POST /render/file` and `GET /errors/not-found`, with the contract's `check-consumer.py`. It is downloaded at the commit `api-contract.pin` names, so the run also needs `curl`, `python3` and network access.
+The same file checks that `example-app/public/demo-manifest.json` lists exactly the contract's demo routes, plus `POST /render/file` and `GET /errors/not-found`, with the contract's `check-consumer.py`. It also runs the script's `docs` check: this README and the docs site name every demo route, and, when the pin moved since the last release, the CHANGELOG has an entry under "Unreleased" or under a version that is not tagged yet. That check reads the release tags, so a shallow clone fails it (CI fetches the history itself). The script is downloaded at the commit `api-contract.pin` names, so the run also needs `curl`, `python3`, `git` and network access.
+
+This README and the Install, Quick start, Configuration, Client access and Responses pages hold no Ruby of their own: the pages import it from `example-app/`, and `spec/contract/docs_snippets_spec.rb` fails on an inline Ruby fence.
 
 The specs and the example app use the SDK from its main branch, at the commit `sdk.pin` records; `api-contract.pin` is the contract that commit pins. The released gem still depends on the SDK range in the gemspec.
 
