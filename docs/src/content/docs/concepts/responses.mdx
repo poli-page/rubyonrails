@@ -34,7 +34,7 @@ The gem has no streaming helper. To stream, include `ActionController::Live` in 
 
 ## Example
 
-In the example app's `DocumentsController`, `show` redirects to the stored PDF and `preview` answers the stored HTML. For `render_pdf`, see the [Quick start](../../getting-started/quick-start/).
+In the example app's `DocumentsController`, `show` redirects to the stored PDF and `preview` answers the stored HTML. For `render_pdf`, see the [Quick start](../../getting-started/quick-start/). The `DemoJson` concern serves the app's JSON actions and `skip_forgery_protection` its `DELETE` action: leave both out if you copy only `show` and `preview`.
 
 <Code code={documentsController} lang="ruby" title="app/controllers/documents_controller.rb" />
 

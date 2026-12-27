@@ -9,7 +9,8 @@ module PoliPage
       # `manifest <file>`: the demo manifest's calls are the contract's demo
       # routes (`implDemo`), the file helper's and the error one, both ways.
       # `docs`: the README and the docs site name every demo route, and the
-      # CHANGELOG announces a pin that moved since the last release.
+      # CHANGELOG announces a pin that moved since the last release, under
+      # "Unreleased" or a version that is not tagged yet.
       # The script reads the contract at $POLI_CONTRACT; it is downloaded at the
       # commit api-contract.pin names. Needs curl, python3, git and the network.
       module ConsumerCheck

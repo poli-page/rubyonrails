@@ -21,7 +21,7 @@ To try it before you own a template, render the `welcome` template of the `getti
 
 ## The example app's routes
 
-The repo's [`example-app/`](https://github.com/poli-page/rubyonrails/tree/main/example-app) serves these routes, one for each SDK call of the Poli Page demo contract:
+The repo's [`example-app/`](https://github.com/poli-page/rubyonrails/tree/main/example-app) serves the routes of the Poli Page demo contract, plus `POST /render/file` and `GET /errors/not-found`:
 
 | Route | SDK call |
 | --- | --- |
@@ -41,7 +41,7 @@ The repo's [`example-app/`](https://github.com/poli-page/rubyonrails/tree/main/e
 
 ## Example
 
-The example app's `RendersController` answers `GET /render/pdf` in its `pdf` action. Its `demo_input` concern supplies the project, the template and the data.
+The example app's `RendersController` answers `GET /render/pdf` in its `pdf` action. Its `demo_input` concern supplies the project, the template and the data. The `DemoJson` concern and `skip_forgery_protection` serve the app's JSON and `POST` actions: leave both out if you copy only `pdf`.
 
 <Code code={rendersController} lang="ruby" title="app/controllers/renders_controller.rb" />
 
