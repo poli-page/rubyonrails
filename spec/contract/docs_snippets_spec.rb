@@ -21,8 +21,9 @@ RSpec.describe "Docs snippets" do
   # The docs build runs only when docs/ changes: a file of the example app that
   # is renamed or removed has to fail here.
   it "imports only files the example app has" do
-    pages = Dir[File.join(root, "docs/src/content/docs/**/*.mdx")]
-    imported = pages.flat_map { |page| File.read(page).scan(%r{'@example-app/([^'?]+)\?raw'}) }.flatten
+    imported = Dir[File.join(root, "docs/src/content/docs/**/*.mdx")]
+               .flat_map { |page| File.read(page).scan(%r{'@example-app/([^'?]+)\?raw'}) }
+               .flatten
 
     expect(imported).not_to be_empty
     expect(imported.reject { |file| File.file?(File.join(root, "example-app", file)) }).to be_empty

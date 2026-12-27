@@ -226,7 +226,7 @@ Every integration case has to pass, and the run fails without `POLI_CONTRACT`. T
 
 The same file checks that `example-app/public/demo-manifest.json` lists exactly the contract's demo routes, plus `POST /render/file` and `GET /errors/not-found`, with the contract's `check-consumer.py`. It also runs the script's `docs` check: this README and the docs site name every demo route, and, when the pin moved since the last release, the CHANGELOG has an entry under "Unreleased" or under a version that is not tagged yet. That check reads the release tags, so a shallow clone fails it (CI fetches the history itself). The script is downloaded at the commit `api-contract.pin` names, so the run also needs `curl`, `python3`, `git` and network access.
 
-This README and the Install, Quick start, Configuration, Client access and Responses pages hold no Ruby of their own: the pages import it from `example-app/`, and `spec/contract/docs_snippets_spec.rb` fails on an inline Ruby fence.
+This README and the docs pages hold no Ruby of their own: a page that shows Ruby or ERB imports it from `example-app/`, and `spec/contract/docs_snippets_spec.rb` fails on an inline Ruby or ERB fence in any of them.
 
 The specs and the example app use the SDK from its main branch, at the commit `sdk.pin` records; `api-contract.pin` is the contract that commit pins. The released gem still depends on the SDK range in the gemspec.
 
