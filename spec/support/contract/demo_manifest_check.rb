@@ -21,9 +21,19 @@ module PoliPage
           Open3.capture2e("python3", "-I", "-", "manifest", manifest, stdin_data: script)
         end
 
+        # The script's URL at the commit the pin's first line names. The script is
+        # run, so the line is held to CI's "<40-hex commit> vX.Y.Z" format: a
+        # tag or branch name could point anywhere later.
+        def script_url(pin)
+          sha = pin[/\A([0-9a-f]{40}) v[0-9][0-9A-Za-z.-]*$/, 1]
+          raise "api-contract.pin: the first line must be '<40-hex commit> vX.Y.Z'" unless sha
+
+          format(URL, sha)
+        end
+
         def script
           @script ||= begin
-            url = format(URL, File.read(PIN).split.first)
+            url = script_url(File.read(PIN))
             body, error, status = Open3.capture3("curl", "-fsSL", "--retry", "3", url)
             raise "cannot download #{url}: #{error}" unless status.success?
 
