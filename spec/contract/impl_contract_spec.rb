@@ -19,9 +19,10 @@
 # Every case has to pass: the last example compares the ids that passed with
 # the contract's impl ids. There is no list of cases allowed to fail.
 #
-# The explorer's example-app/public/demo-manifest.json is checked against the
-# contract's demo routes by the contract repository's script
-# (spec/support/contract/demo_manifest_check.rb).
+# The contract repository's script (spec/support/contract/consumer_check.rb)
+# checks the explorer's example-app/public/demo-manifest.json against the
+# contract's demo routes, and that the README and the docs site name every one
+# of them, with a CHANGELOG entry when the pin moved since the last release.
 #
 # Run it with POLI_CONTRACT=/path/to/contract.json bundle exec rspec. Without
 # it the run fails.
@@ -76,7 +77,7 @@ RSpec.describe "API contract: integration cases", type: :request do
         Dir.mktmpdir do |dir|
           path = File.join(dir, "demo-manifest.json")
           File.write(path, JSON.generate(committed.merge("calls" => committed.fetch("calls") + added)))
-          output, status = PoliPage::Rails::Test::DemoManifestCheck.run(path)
+          output, status = PoliPage::Rails::Test::ConsumerCheck.run("manifest", path)
           [output.gsub("#{path}: ", ""), status.exitstatus]
         end
       end
@@ -90,6 +91,17 @@ RSpec.describe "API contract: integration cases", type: :request do
         it title do
           expect(check_manifest(added)).to eq(answer)
         end
+      end
+    end
+
+    describe "the docs" do
+      it "name every demo route, and the CHANGELOG announces a moved pin" do
+        # CI checks out one commit; the script reads the last release's tag.
+        PoliPage::Rails::Test::ConsumerCheck.fetch_history if ENV["CI"]
+
+        output, status = PoliPage::Rails::Test::ConsumerCheck.run("docs")
+
+        expect([output, status.exitstatus]).to eq(["", 0])
       end
     end
   end

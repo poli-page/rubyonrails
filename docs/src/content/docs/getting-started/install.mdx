@@ -3,6 +3,9 @@ title: Install
 description: Install the poli_page-rails gem, set your API key and run the generator that writes the initializer.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import initializer from '@example-app/config/initializers/poli_page.rb?raw';
+
 The Rails integration ships as the `poli_page-rails` gem on RubyGems. It wraps the Ruby SDK, `poli-page`, in a Rails engine, and Bundler installs the SDK with it.
 
 ## Requirements
@@ -16,13 +19,8 @@ CI tests Ruby 3.2, 3.3 and 3.4 against Rails 7.0, 7.1, 7.2 and 8.0.
 
 ## Install the gem
 
-```ruby
-# Gemfile
-gem "poli_page-rails", "~> 0.17.0"
-```
-
 ```bash
-bundle install
+bundle add poli_page-rails --version "~> 0.17.0"
 ```
 
 ## Set your API key
@@ -56,12 +54,9 @@ It creates `config/initializers/poli_page.rb`, which reads `POLI_PAGE_API_KEY` w
 
 ## Example
 
-```ruby
-# config/initializers/poli_page.rb
-Rails.application.config.poli_page.tap do |c|
-  c.api_key = ENV.fetch("POLI_PAGE_API_KEY")
-end
-```
+The example app's initializer, which reads the key the same way:
+
+<Code code={initializer} lang="ruby" title="config/initializers/poli_page.rb" />
 
 ## See also
 

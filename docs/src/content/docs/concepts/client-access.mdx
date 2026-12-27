@@ -3,6 +3,9 @@ title: Client access
 description: Reach the shared Poli Page client with PoliPage.client, built lazily from config.poli_page.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import demoTask from '@example-app/lib/tasks/demo.rake?raw';
+
 The gem keeps one SDK client for the whole process. `PoliPage.client` returns it from anywhere in your app: controllers, jobs, services and console.
 
 ## PoliPage.client
@@ -21,21 +24,9 @@ Nothing is built at boot. A missing `api_key` or an out-of-range option raises `
 
 ## Example
 
-```ruby
-# app/jobs/monthly_statement_job.rb
-class MonthlyStatementJob < ApplicationJob
-  def perform(account_id)
-    bytes = PoliPage.client.render.pdf(
-      project:  "billing",
-      template: "invoice",
-      data:     { invoiceNumber: "INV-001" }
-    )
-    Account.find(account_id).statement_pdf.attach(
-      io: StringIO.new(bytes), filename: "statement.pdf", content_type: "application/pdf"
-    )
-  end
-end
-```
+The example app's rake task renders outside a request: `bin/rake demo:render_to_file` writes `tmp/welcome.pdf`. A job or a service reaches the client the same way.
+
+<Code code={demoTask} lang="ruby" title="lib/tasks/demo.rake" />
 
 ## See also
 

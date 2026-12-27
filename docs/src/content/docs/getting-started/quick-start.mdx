@@ -3,6 +3,10 @@ title: Quick start
 description: Return a generated PDF from a Rails controller action with PoliPage.client and render_pdf.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import rendersController from '@example-app/app/controllers/renders_controller.rb?raw';
+import demoInput from '@example-app/app/controllers/concerns/demo_input.rb?raw';
+
 After the install, one controller action renders a template and answers the PDF. `PoliPage.client` renders, and `render_pdf` from the `Renderable` concern sets the response headers.
 
 ## Install and configure
@@ -15,24 +19,33 @@ Include `PoliPage::Rails::Renderable` in the controller. `PoliPage.client.render
 
 To try it before you own a template, render the `welcome` template of the `getting-started` project, which every organization has in its `sandbox` environment.
 
+## The example app's routes
+
+The repo's [`example-app/`](https://github.com/poli-page/rubyonrails/tree/main/example-app) serves these routes, one for each SDK call of the Poli Page demo contract:
+
+| Route | SDK call |
+| --- | --- |
+| `GET /render/pdf` | `render.pdf` |
+| `GET /render/stream` | `render.pdf_stream` |
+| `GET /render/preview` | `render.preview` |
+| `POST /render/file` | `render_to_file` |
+| `POST /documents` | `render.document` |
+| `GET /documents/:id` | `documents.get` |
+| `GET /documents/:id/preview` | `documents.preview` |
+| `GET /documents/:id/thumbnails` | `documents.thumbnails` |
+| `GET /documents/:id/proof` | `documents.proof` |
+| `GET /documents/:id/verify` | `documents.verify` |
+| `DELETE /documents/:id` | `documents.delete` |
+| `GET /me` | `auth.whoami` |
+| `GET /errors/not-found` | `render.pdf` of a missing template |
+
 ## Example
 
-```ruby
-# app/controllers/invoices_controller.rb
-class InvoicesController < ApplicationController
-  include PoliPage::Rails::Renderable
+The example app's `RendersController` answers `GET /render/pdf` in its `pdf` action. Its `demo_input` concern supplies the project, the template and the data.
 
-  def show
-    invoice = Invoice.find(params[:id])
-    bytes = PoliPage.client.render.pdf(
-      project:  "billing",
-      template: "invoice",
-      data:     { invoiceNumber: "INV-001" }
-    )
-    render_pdf(bytes, filename: "#{invoice.number}.pdf", inline: false)
-  end
-end
-```
+<Code code={rendersController} lang="ruby" title="app/controllers/renders_controller.rb" />
+
+<Code code={demoInput} lang="ruby" title="app/controllers/concerns/demo_input.rb" />
 
 ## See also
 

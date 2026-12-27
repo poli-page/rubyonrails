@@ -5,6 +5,8 @@
 # demo page at / and its manifest describe those routes.
 
 require "rails_helper"
+require "rake"
+require "tmpdir"
 
 PoliPage::Rails::Test::ImplCaseRunner.load_example_controllers
 
@@ -101,6 +103,33 @@ RSpec.describe "Example app: demo routes", type: :request do
           "status" => 404, "requestId" => "req_404"
         )
       end
+    end
+  end
+
+  # The docs' Client access page shows this task.
+  describe "rake demo:render_to_file" do
+    let(:task_file) { File.join(PoliPage::Rails::Test::ImplCaseRunner::EXAMPLE_APP, "lib/tasks/demo.rake") }
+
+    around do |example|
+      saved = Rake.application
+      Rake.application = Rake::Application.new
+      Rake::Task.define_task(:environment)
+      load task_file
+      Dir.mktmpdir { |dir| Dir.chdir(dir) { example.run } }
+    ensure
+      Rake.application = saved
+    end
+
+    it "writes the welcome PDF to tmp/welcome.pdf" do
+      server = PoliPage::Rails::Test::ContractMockServer.new { |origin| pdf_responses.call(origin) }
+
+      with_example_app_config(PoliPage::Rails::Test::SANDBOX_KEY, server.origin) do
+        expect { Rake::Task["demo:render_to_file"].invoke }.to output(%r{Wrote tmp/welcome\.pdf}).to_stdout
+      end
+
+      expect(File.binread("tmp/welcome.pdf")).to eq(pdf)
+    ensure
+      server&.close
     end
   end
 

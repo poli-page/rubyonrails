@@ -83,7 +83,7 @@
       "method": "GET",
       "route": "/documents/{id}",
       "fields": [],
-      "code": "descriptor = PoliPage.client.documents.get(params[:id])\nresponse.headers[\"Cache-Control\"] = \"private, no-store\"\nredirect_to descriptor.presigned_pdf_url, status: :found, allow_other_host: true",
+      "code": "redirect_to_document(PoliPage.client.documents.get(params[:id]))",
       "needsDocument": true
     },
     {
