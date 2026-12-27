@@ -19,10 +19,15 @@
 # Every case has to pass: the last example compares the ids that passed with
 # the contract's impl ids. There is no list of cases allowed to fail.
 #
+# The explorer's example-app/public/demo-manifest.json is checked against the
+# contract's demo routes by the contract repository's script
+# (spec/support/contract/demo_manifest_check.rb).
+#
 # Run it with POLI_CONTRACT=/path/to/contract.json bundle exec rspec. Without
 # it the run fails.
 
 require "rails_helper"
+require "tmpdir"
 
 PoliPage::Rails::Test::ImplCaseRunner.load_example_controllers
 
@@ -56,6 +61,35 @@ RSpec.describe "API contract: integration cases", type: :request do
         passed = example.example_group.examples.select { |other| other.execution_result.status == :passed }
         ids = passed.filter_map { |other| other.metadata[:impl_case]&.fetch("id") }
         expect(ids).to match_array(PoliPage::Rails::Test::ImplContract.cases.pluck("id"))
+      end
+    end
+
+    describe "the demo manifest" do
+      let(:committed) do
+        public_dir = File.join(PoliPage::Rails::Test::ImplCaseRunner::EXAMPLE_APP, "public")
+        JSON.parse(File.read(File.join(public_dir, "demo-manifest.json")))
+      end
+
+      # The check's [problems, exit status] on the committed manifest with
+      # `added` calls, the problems without the file's path.
+      def check_manifest(added)
+        Dir.mktmpdir do |dir|
+          path = File.join(dir, "demo-manifest.json")
+          File.write(path, JSON.generate(committed.merge("calls" => committed.fetch("calls") + added)))
+          output, status = PoliPage::Rails::Test::DemoManifestCheck.run(path)
+          [output.gsub("#{path}: ", ""), status.exitstatus]
+        end
+      end
+
+      [
+        ["lists exactly the contract's demo routes", [], ["", 0]],
+        ["fails on an extra demo route",
+         [{ "call" => "render.pdf", "method" => "GET", "route" => "/render/extra" }],
+         ["not in the contract: render.pdf GET /render/extra\n", 1]]
+      ].each do |title, added, answer|
+        it title do
+          expect(check_manifest(added)).to eq(answer)
+        end
       end
     end
   end

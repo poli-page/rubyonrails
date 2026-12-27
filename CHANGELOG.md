@@ -24,6 +24,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   the commit `sdk.pin` records, and every integration case of the API contract
   has to pass. There is no skip list, and `bundle exec rspec` needs
   `POLI_CONTRACT`.
+- Example app: the demo explorer also lists `GET /render/preview`,
+  `GET /documents/:id/proof`, `GET /documents/:id/verify` and `GET /me`. The
+  contract tests check its manifest against the contract's demo routes with
+  `check-consumer.py`, so they need `curl`, `python3` and network access.
 
 ## [0.17.0] - 2026-12-01
 
