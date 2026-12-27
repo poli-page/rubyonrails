@@ -3,6 +3,9 @@ title: Errors
 description: How SDK errors surface in Rails, the JSON the default error handler answers, and how to handle errors yourself.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import handledRendersController from '@example-app/app/controllers/handled_renders_controller.rb?raw';
+
 The SDK raises a fixed hierarchy under `PoliPage::Error`. This gem adds one class, `PoliPage::Rails::ConfigurationError`, and a default handler that answers every `PoliPage::Error` an action raises, so an unrescued error becomes a JSON response instead of a 500 page.
 
 ## The error
@@ -49,41 +52,13 @@ For an error before the first byte to get the JSON answer, in a Live action:
 
 ## Handle errors yourself
 
-A `rescue_from` in your own controllers, for `PoliPage::Error`, one of its subclasses or `StandardError`, takes precedence over the handler, as usual in Rails. To leave the handler out entirely:
-
-```ruby
-# config/initializers/poli_page.rb
-Rails.application.config.poli_page.tap do |c|
-  c.error_handler = false
-end
-```
-
-The value must be `true` or `false`: the app refuses to boot with anything else.
+A `rescue_from` in your own controllers, for `PoliPage::Error`, one of its subclasses or `StandardError`, takes precedence over the handler, as usual in Rails. To leave the handler out entirely, set `c.error_handler = false` in `config/initializers/poli_page.rb`. The value must be `true` or `false`: the app refuses to boot with anything else.
 
 ## Example
 
-```ruby
-# app/controllers/invoices_controller.rb
-class InvoicesController < ApplicationController
-  include PoliPage::Rails::Renderable
+The example app's `HandledRendersController` answers `GET /render/handled` with the same PDF as `GET /render/pdf`, and rescues the errors it branches on, each with its own status and no body. Any other `PoliPage::Error`, such as a template that does not exist, still reaches the default handler. The `demo_input` concern is the one the [Quick start](../../getting-started/quick-start/) shows.
 
-  def show
-    bytes = PoliPage.client.render.pdf(
-      project: "billing", template: "invoice", data: { invoiceNumber: "INV-001" }
-    )
-    render_pdf(bytes, filename: "invoice.pdf")
-  rescue PoliPage::ValidationError => e
-    Rails.logger.warn("PoliPage validation failed: #{e.message}")
-    head :unprocessable_entity
-  rescue PoliPage::RateLimitError
-    head :too_many_requests
-  rescue PoliPage::AuthenticationError, PoliPage::PermissionDeniedError
-    head :forbidden
-  rescue PoliPage::ConnectionError, PoliPage::TimeoutError
-    head :bad_gateway
-  end
-end
-```
+<Code code={handledRendersController} lang="ruby" title="app/controllers/handled_renders_controller.rb" />
 
 ## See also
 

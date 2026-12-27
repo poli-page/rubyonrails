@@ -23,7 +23,7 @@ module PoliPage
           %w[demo_input demo_json].each do |name|
             require File.join(EXAMPLE_APP, "app/controllers/concerns/#{name}.rb")
           end
-          %w[demos renders documents identities streams].each do |name|
+          %w[demos renders handled_renders documents identities streams].each do |name|
             require File.join(EXAMPLE_APP, "app/controllers/#{name}_controller.rb")
           end
         end

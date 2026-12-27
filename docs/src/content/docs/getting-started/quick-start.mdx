@@ -21,13 +21,14 @@ To try it before you own a template, render the `welcome` template of the `getti
 
 ## The example app's routes
 
-The repo's [`example-app/`](https://github.com/poli-page/rubyonrails/tree/main/example-app) serves the routes of the Poli Page demo contract, plus `POST /render/file` and `GET /errors/not-found`:
+The repo's [`example-app/`](https://github.com/poli-page/rubyonrails/tree/main/example-app) serves the routes of the Poli Page demo contract, plus `POST /render/file`, `GET /render/handled` and `GET /errors/not-found`:
 
 | Route | SDK call |
 | --- | --- |
 | `GET /render/pdf` | `render.pdf` |
 | `GET /render/stream` | `render.pdf_stream` |
 | `GET /render/preview` | `render.preview` |
+| `GET /render/handled` | `render.pdf`, errors rescued in the controller |
 | `POST /render/file` | `render_to_file` |
 | `POST /documents` | `render.document` |
 | `GET /documents/:id` | `documents.get` |
