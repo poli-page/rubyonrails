@@ -3,6 +3,9 @@ title: Observability
 description: Subscribe to the poli_page.retry and poli_page.error ActiveSupport::Notifications events for logging and metrics.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import instrumentation from '@example-app/config/initializers/poli_page_instrumentation.rb?raw';
+
 The SDK has two hooks, `on_retry` and `on_error`. The gem bridges both into `ActiveSupport::Notifications`, so subscribers such as `lograge`, `appsignal` or `scout_apm` see Poli Page retries and failures without extra wiring.
 
 ## The events
@@ -22,20 +25,9 @@ Set `c.notifications = false` to install no bridge. Setting `c.on_retry` or `c.o
 
 ## Example
 
-```ruby
-# config/initializers/poli_page_instrumentation.rb
-ActiveSupport::Notifications.subscribe("poli_page.retry") do |event|
-  Rails.logger.warn(
-    "PoliPage retry #{event.payload[:attempt]} in #{event.payload[:delay_ms]}ms: " \
-    "#{event.payload[:reason].code}"
-  )
-end
+The example app's instrumentation initializer logs each retry and each terminal failure.
 
-ActiveSupport::Notifications.subscribe("poli_page.error") do |event|
-  error = event.payload[:error]
-  Rails.logger.error("PoliPage failed: #{error.code} (#{error.request_id})")
-end
-```
+<Code code={instrumentation} lang="ruby" title="config/initializers/poli_page_instrumentation.rb" />
 
 ## See also
 

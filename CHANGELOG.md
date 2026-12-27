@@ -35,6 +35,12 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   and the release tags.
 - Example app: `GET /documents/:id` redirects with `redirect_to_document`; its
   answer is unchanged.
+- Docs: the Errors, Observability and Testing pages show code imported from the
+  example app, and the API reference describes its signatures without Ruby
+  blocks.
+- Example app: new route `GET /render/handled`, which rescues the SDK's errors
+  in the controller, a `poli_page_instrumentation` initializer that logs
+  retries and failures, and a request spec of `GET /render/pdf`.
 
 ## [0.17.0] - 2026-12-01
 

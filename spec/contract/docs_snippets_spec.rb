@@ -9,14 +9,8 @@ require "rails_helper"
 RSpec.describe "Docs snippets" do
   let(:root) { File.expand_path("../..", __dir__) }
 
-  %w[
-    README.md
-    docs/src/content/docs/concepts/client-access.mdx
-    docs/src/content/docs/concepts/configuration.mdx
-    docs/src/content/docs/concepts/responses.mdx
-    docs/src/content/docs/getting-started/install.mdx
-    docs/src/content/docs/getting-started/quick-start.mdx
-  ].each do |page|
+  pages = Dir.glob("docs/src/content/docs/**/*.md*", base: File.expand_path("../..", __dir__))
+  ["README.md", *pages].each do |page|
     it "has no inline Ruby or ERB fence in #{page}" do
       fences = File.foreach(File.join(root, page)).grep(/\A\s*(```|~~~)\s*(ruby|rb|erb)\b/)
 

@@ -3,6 +3,9 @@ title: Testing
 description: Stub PoliPage.client in request specs to test controllers without calling the Poli Page API.
 ---
 
+import { Code } from '@astrojs/starlight/components';
+import rendersSpec from '@example-app/spec/requests/renders_spec.rb?raw';
+
 Every part of the integration reaches the API through `PoliPage.client`. In specs you stub that one method, so `Renderable`, the error handler and your routes run without a network call.
 
 ## Stub the client
@@ -19,37 +22,9 @@ To exercise the real client against a stubbed HTTP layer, set `config.poli_page.
 
 ## Example
 
-```ruby
-# spec/requests/invoices_spec.rb
-require "rails_helper"
+This request spec covers the example app's `GET /render/pdf`, the `pdf` action of the [Quick start](../../getting-started/quick-start/). The repo's specs run it. In your app, change the path to your own route.
 
-RSpec.describe "Invoices", type: :request do
-  let(:render_api) { double("render", pdf: "%PDF-1.4 fake") }
-
-  before do
-    allow(PoliPage).to receive(:client).and_return(double("client", render: render_api))
-  end
-
-  it "sends the PDF" do
-    get "/invoices/1"
-
-    expect(response).to have_http_status(:ok)
-    expect(response.content_type).to start_with("application/pdf")
-    expect(response.headers["Cache-Control"]).to include("no-store")
-  end
-
-  it "answers a validation error as JSON" do
-    allow(render_api).to receive(:pdf).and_raise(
-      PoliPage::ValidationError.new("nope", code: "VALIDATION_ERROR", status: 400, request_id: "req_1")
-    )
-
-    get "/invoices/1"
-
-    expect(response).to have_http_status(:bad_request)
-    expect(response.parsed_body).to include("code" => "VALIDATION_ERROR", "status" => 400)
-  end
-end
-```
+<Code code={rendersSpec} lang="ruby" title="spec/requests/renders_spec.rb" />
 
 ## See also
 

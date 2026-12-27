@@ -1,13 +1,14 @@
 # frozen_string_literal: true
 
 # The routes every Poli Page SDK demo and integration example app exposes,
-# plus the demo page at /.
+# plus the demo page at / and /render/handled (the docs' Errors page).
 Rails.application.routes.draw do
   root "demos#index"
 
   get    "/render/pdf",               to: "renders#pdf"
   get    "/render/stream",            to: "streams#stream"
   get    "/render/preview",           to: "renders#preview"
+  get    "/render/handled",           to: "handled_renders#pdf"
   post   "/render/file",              to: "renders#render_file"
   post   "/documents",                to: "renders#document"
   get    "/documents/:id",            to: "documents#show",       constraints: { id: %r{[^/]+} }

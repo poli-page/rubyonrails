@@ -161,6 +161,7 @@ A runnable Rails 8 app lives in [`example-app/`](./example-app). It exercises ev
 | `GET /render/pdf` | `render.pdf` |
 | `GET /render/stream` | `render.pdf_stream` |
 | `GET /render/preview` | `render.preview` |
+| `GET /render/handled` | `render.pdf`, errors rescued in the controller |
 | `POST /render/file` | `render_to_file` |
 | `POST /documents` | `render.document` |
 | `GET /documents/:id` | `documents.get` |
