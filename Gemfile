@@ -4,6 +4,15 @@ source "https://rubygems.org"
 
 gemspec
 
+# The SDK comes from its main branch, at the commit sdk.pin records. The
+# gemspec keeps the released range an app installs, and a release tag's CI
+# installs that published gem, so a release is tested against what users get.
+unless ENV["GITHUB_REF_TYPE"] == "tag"
+  # The commit is written out: Dependabot does not fetch sdk.pin.
+  gem "poli-page", git: "https://github.com/poli-page/sdk-ruby.git",
+                   ref: "b7dc6ca23f20a488928aa25e826cc1b135925c7f"
+end
+
 group :development, :test do
   gem "rake",        "~> 13.2"
   gem "rspec-rails", ">= 6.1", "< 9"

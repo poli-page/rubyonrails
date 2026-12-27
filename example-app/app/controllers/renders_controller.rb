@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
-# Non-streaming demo endpoints — SDK demo steps 1, 3, 5.
+# Non-streaming demo endpoints: SDK demo steps 1, 3, 5 and the preview.
 # The streaming endpoint (step 2) lives in StreamsController because
 # ActionController::Live alters the entire controller's request lifecycle.
 class RendersController < ApplicationController
   include PoliPage::Rails::Renderable
   include DemoInput
+  include DemoJson
 
   # JSON / binary API surface — no HTML forms here. Same-origin fetches from
   # the demo UI don't send the CSRF token; for a true public JSON API we'd
@@ -18,13 +19,17 @@ class RendersController < ApplicationController
     render_pdf(bytes, filename: "welcome.pdf", inline: true)
   end
 
+  # GET /render/preview
+  def preview
+    render_preview(PoliPage.client.render.preview(**demo_input))
+  end
+
   # POST /documents  — SDK demo step 5
   # The descriptor as JSON, plus `id`: the demo page reads the stored
   # document's id from it.
   def document
     descriptor = PoliPage.client.render.document(**demo_input)
-    warm_up_preview_and_thumbnails(descriptor.document_id)
-    render json: JSON.generate({ id: descriptor.document_id }.merge(descriptor.to_h))
+    render json: JSON.generate({ id: descriptor.document_id }.merge(demo_json(descriptor)))
   end
 
   # POST /render/file  — SDK demo step 3 (render_to_file)
@@ -35,27 +40,5 @@ class RendersController < ApplicationController
     FileUtils.mkdir_p(output.dirname)
     PoliPage.client.render_to_file(output.to_s, **demo_input)
     render json: JSON.generate({ path: output.to_s, sizeBytes: File.size(output) })
-  end
-
-  private
-
-  # Demo flows hit /documents/:id/preview and /documents/:id/thumbnails
-  # almost immediately after document.create returns. Backend rendering
-  # races with those requests; warming both endpoints in a fire-and-forget
-  # thread lets the first probe paint the cache instead of paying the cold
-  # path inline. Best-effort: warmup failures are swallowed.
-  def warm_up_preview_and_thumbnails(id)
-    return unless id
-
-    Thread.new do
-      PoliPage.client.documents.preview(id)
-    rescue StandardError
-      # ignore — warm-up is best-effort
-    end
-    Thread.new do
-      PoliPage.client.documents.thumbnails(id, width: 320, format: "png", pages: [1])
-    rescue StandardError
-      # ignore — warm-up is best-effort
-    end
   end
 end

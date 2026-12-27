@@ -17,16 +17,23 @@ bin/rails server
 | --- | --- |
 | `GET /render/pdf` | `render.pdf`, answered as `application/pdf` |
 | `GET /render/stream` | `render.pdf_stream`, streamed |
+| `GET /render/preview` | `render.preview`, the HTML |
 | `POST /render/file` | `render_to_file` into `tmp/poli-page/welcome.pdf` |
 | `POST /documents` | `render.document`, the descriptor as JSON (plus `id`, the document's id) |
 | `GET /documents/:id` | `documents.get`, a `302` to the presigned PDF URL |
 | `GET /documents/:id/preview` | `documents.preview`, the HTML |
 | `GET /documents/:id/thumbnails` | `documents.thumbnails`, as JSON |
+| `GET /documents/:id/proof` | `documents.proof`, as JSON |
+| `GET /documents/:id/verify` | `documents.get`, then `documents.verify` with its SHA-256, as JSON |
 | `DELETE /documents/:id` | `documents.delete`, `204` |
+| `GET /me` | `auth.whoami`, as JSON |
 | `GET /errors/not-found` | renders the template `does-not-exist`: `404 TEMPLATE_NOT_FOUND` through the gem's default error handler |
 
-The four render routes (`GET /render/pdf`, `GET /render/stream`,
-`POST /render/file`, `POST /documents`) read the optional query parameters
+The JSON answers use the API's camelCase keys. The explorer page lists only some
+of these routes.
+
+The five render routes (`GET /render/pdf`, `GET /render/stream`,
+`GET /render/preview`, `POST /render/file`, `POST /documents`) read the optional query parameters
 `project`, `template` and `name`, defaulting to `getting-started`, `welcome` and
 `SDK Demo`. `GET /documents/:id/thumbnails` reads `width` (64 to 1200, default
 320) and `format` (`png`, `jpeg` or `webp`, default `png`); a value out of range
