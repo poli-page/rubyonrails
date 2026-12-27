@@ -59,6 +59,7 @@ RSpec.describe "Example app: demo routes", type: :request do
   [
     [:get,  "/render/pdf"],
     [:get,  "/render/stream"],
+    [:get,  "/render/preview"],
     [:post, "/render/file"],
     [:post, "/documents"]
   ].each do |verb, path|
@@ -183,7 +184,7 @@ RSpec.describe "Example app: demo routes", type: :request do
       expect(public_file("/poli-demo/demo.js").status).to eq(200)
     end
 
-    it "lists one call per route of the app" do
+    it "lists the calls of the explorer in order" do
       expect(manifest.values_at("framework", "docs")).to eq(["Rails", "https://poli-page.github.io/rubyonrails/"])
       expect(manifest.fetch("calls").map { |call| call.values_at("method", "route") }).to eq(
         [["GET", "/render/pdf"], ["GET", "/render/stream"], ["POST", "/render/file"], ["POST", "/documents"],
@@ -221,7 +222,19 @@ RSpec.describe "Example app: demo routes", type: :request do
       requests = call_demo(:post, "/documents", pdf_responses)
 
       expect(requests).not_to be_empty
-      expect(JSON.parse(response.body)).to include("id" => "doc_1", "document_id" => "doc_1")
+      expect(JSON.parse(response.body)).to include("id" => "doc_1", "documentId" => "doc_1")
+    end
+
+    it "answers camelCase keys at every level, the metadata's own kept as stored" do
+      stored = { "metadata" => { "customer_id" => "cust_1" },
+                 "diagnostics" => [{ "kind" => "clipped", "message" => "cut", "elementId" => "total" }] }
+
+      call_demo(:post, "/documents", ->(origin) { [{ "status" => 200, "json" => descriptor(origin).merge(stored) }] })
+
+      expect(JSON.parse(response.body)).to include(
+        "metadata" => { "customer_id" => "cust_1" },
+        "diagnostics" => [{ "kind" => "clipped", "message" => "cut", "elementId" => "total", "path" => nil }]
+      )
     end
   end
 end

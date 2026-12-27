@@ -20,8 +20,10 @@ module PoliPage
           else
             require STAND_IN
           end
-          require File.join(EXAMPLE_APP, "app/controllers/concerns/demo_input.rb")
-          %w[demos renders documents streams].each do |name|
+          %w[demo_input demo_json].each do |name|
+            require File.join(EXAMPLE_APP, "app/controllers/concerns/#{name}.rb")
+          end
+          %w[demos renders documents identities streams].each do |name|
             require File.join(EXAMPLE_APP, "app/controllers/#{name}_controller.rb")
           end
         end

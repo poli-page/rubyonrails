@@ -15,6 +15,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   reading `public/demo-manifest.json`) instead of its own page; `POST /documents`
   also answers `id`, the document's id. The unused layout and `ApplicationHelper`
   are removed.
+- Example app: new routes `GET /render/preview`, `GET /documents/:id/proof`,
+  `GET /documents/:id/verify` and `GET /me`. The JSON of `POST /documents` and of
+  the thumbnails now uses the API's camelCase keys (`documentId`,
+  `contentType`), and `POST /documents` no longer warms up the preview and the
+  thumbnails.
+- Development: the specs and the example app use the SDK from its main branch at
+  the commit `sdk.pin` records, and every integration case of the API contract
+  has to pass. There is no skip list, and `bundle exec rspec` needs
+  `POLI_CONTRACT`.
 
 ## [0.17.0] - 2026-12-01
 

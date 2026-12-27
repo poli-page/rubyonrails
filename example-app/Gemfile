@@ -6,7 +6,9 @@ gem "rails", "~> 8.1"
 gem "puma",  "~> 8.1"
 
 gem "poli_page-rails", path: "../"
-gem "poli-page",       ">= 0.19", "< 1"
+# The SDK comes from its main branch, at the commit ../sdk.pin records.
+gem "poli-page",       ">= 0.19", "< 1", git: "https://github.com/poli-page/sdk-ruby.git",
+                                         ref: File.read(File.expand_path("../sdk.pin", __dir__)).strip
 
 gem "dotenv-rails", "~> 3.1"
 

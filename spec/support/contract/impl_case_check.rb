@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "json"
+require_relative "impl_request_checks"
 
 module PoliPage
   module Rails
@@ -9,7 +10,11 @@ module PoliPage
       # server recorded, with the case's `expect`. #errors lists every
       # difference; empty means the case passes.
       class ImplCaseCheck
-        UUID_V4 = /\A[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/
+        include ImplRequestChecks
+
+        # The keys this check reads; a contract that adds one fails its cases
+        # rather than passing them unchecked.
+        EXPECT_KEYS = %w[status location contentType json text base64 requests].freeze
 
         attr_reader :errors
 
@@ -23,14 +28,21 @@ module PoliPage
           @recorded = recorded
           @api_key = api_key
           @errors = []
+          check_known_keys("expect", expect, EXPECT_KEYS)
           check_status
           check_location
           check_content_type
           check_json
+          check_body
           check_requests
         end
 
         private
+
+        def check_known_keys(label, hash, known)
+          unknown = hash.keys - known
+          fail_with "#{label}: unknown key(s) #{unknown.inspect}" unless unknown.empty?
+        end
 
         def check_status
           return if @response.status == @expect["status"]
@@ -62,61 +74,10 @@ module PoliPage
           fail_with "json: expected #{JSON.generate(expected)}, got a body that is not JSON", body_excerpt
         end
 
-        def check_requests
-          expected = @expect["requests"]
-          return if expected.nil?
-
-          check_request_count(expected)
-          expected.zip(@recorded).each_with_index do |(want, got), i|
-            check_request(want, got, "requests[#{i}]") if got
-          end
-          check_stable_key(expected)
-        end
-
-        def check_request_count(expected)
-          return if @recorded.size == expected.size
-
-          seen = @recorded.map { |r| "#{r.verb} #{r.target}" }
-          fail_with "requests: expected #{expected.size}, got #{@recorded.size} #{seen.inspect}"
-        end
-
-        def check_request(want, got, label)
-          compare("#{label}.method", want["method"], got.verb)
-          compare("#{label}.path", want["path"], got.target)
-          check_auth(want["auth"], got.headers["authorization"], label)
-          check_idempotency(want["idempotencyKey"], got.headers["idempotency-key"], label)
-        end
-
-        def check_auth(want, header, label)
-          case want
-          when "bearer"
-            return if header == "Bearer #{@api_key}"
-
-            fail_with "#{label}.auth: expected Bearer <test key>, got #{header.inspect}"
-          when "none" then compare("#{label}.auth", nil, header)
-          else fail_with "#{label}.auth: unknown expectation #{want.inspect}"
-          end
-        end
-
-        def check_idempotency(want, header, label)
-          case want
-          when "stable"
-            return if header&.match?(UUID_V4)
-
-            fail_with "#{label}.idempotencyKey: expected a lowercase UUID v4, got #{header.inspect}"
-          when "absent" then compare("#{label}.idempotencyKey", nil, header)
-          else fail_with "#{label}.idempotencyKey: unknown expectation #{want.inspect}"
-          end
-        end
-
-        # `stable`: the same key on every attempt of the call.
-        def check_stable_key(expected)
-          keys = expected.zip(@recorded).filter_map do |want, got|
-            got.headers["idempotency-key"] if got && want["idempotencyKey"] == "stable"
-          end
-          return if keys.uniq.size <= 1
-
-          fail_with "idempotencyKey: expected one key across the attempts, got #{keys.inspect}"
+        # The exact bytes of the answer, given as `text` or `base64`.
+        def check_body
+          compare("text", @expect["text"].b, @response.body.b) if @expect.key?("text")
+          compare("base64", @expect["base64"].unpack1("m"), @response.body.b) if @expect.key?("base64")
         end
 
         def compare(label, expected, actual)

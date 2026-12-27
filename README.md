@@ -260,7 +260,9 @@ bundle exec appraisal rails-8.0 rspec --exclude-pattern "spec/integration/**/*"
 POLI_CONTRACT=<path to contract.json> bundle exec rspec spec/contract
 ```
 
-Without `POLI_CONTRACT` the cases are pending (and fail when `CI` is set). Cases allowed to fail are listed with a reason in `spec/contract-skip.json`.
+Every integration case has to pass, and the run fails without `POLI_CONTRACT`. That includes a plain `bundle exec rspec`.
+
+The specs and the example app use the SDK from its main branch, at the commit `sdk.pin` records; `api-contract.pin` is the contract that commit pins. The released gem still depends on the SDK range in the gemspec.
 
 ### Releasing
 

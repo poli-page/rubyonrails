@@ -7,9 +7,8 @@ module PoliPage
   module Rails
     module Test
       # Reads the API contract at $POLI_CONTRACT for spec/contract/impl_contract_spec.rb:
-      # its `impl` cases (the `sdk` cases are for the SDKs) and the skip list.
+      # its `impl` cases (the `sdk` cases are for the SDKs).
       module ImplContract
-        SKIP_LIST = File.expand_path("../../contract-skip.json", __dir__)
         PLACEHOLDER = /\{\{([^}]*)\}\}/
 
         # The contract file is unusable (bad format or bad cases).
@@ -35,19 +34,10 @@ module PoliPage
           "#{path}: #{e.class}: #{e.message}"
         end
 
-        def skip_list
-          @skip_list ||= JSON.parse(File.read(SKIP_LIST))
-        end
-
-        # The skip-list ids that are not impl cases of the contract.
-        def unknown_skip_ids
-          skip_list.keys - cases.pluck("id")
-        end
-
         def read(file)
           contract = JSON.parse(File.read(file))
           version = contract["formatVersion"]
-          raise Invalid, "formatVersion #{version.inspect} is not supported (expected 2)" unless version == 2
+          raise Invalid, "formatVersion #{version.inspect} is not supported (expected 4)" unless version == 4
 
           contract.fetch("cases")
         end
