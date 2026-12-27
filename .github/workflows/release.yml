@@ -77,6 +77,19 @@ jobs:
       - name: Pinned API contract and required SDK match the tag's major.minor
         run: ./scripts/check-release-versions.sh "${GITHUB_REF_NAME}"
 
+      # The required SDK X.Y must be on RubyGems.org before the package that needs it ships:
+      # a constraint it cannot resolve would break every install.
+      - name: The required SDK's major.minor is on RubyGems.org
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME}"
+          minor=$(cut -d. -f1,2 <<<"${version#v}")
+          versions=$(curl -fsSL --retry 3 https://rubygems.org/api/v1/versions/poli-page.json | jq -r '.[].number')
+          grep -qE "^${minor//./\\.}\.[0-9]+$" <<<"$versions" || {
+            echo "::error::poli-page $minor.x is not on RubyGems.org: release the SDK first"
+            exit 1
+          }
+
   # The same suite as CI: lint, then every spec except the live API one
   # (spec/integration), including the API contract's cases against the example
   # app, on every supported Ruby and Rails version.
