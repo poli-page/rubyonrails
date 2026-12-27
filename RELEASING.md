@@ -29,7 +29,10 @@ What the workflow does on a tag push:
    the tag's major.minor. The error names both versions.
 2. **gates**: the CI suite on every supported Ruby (3.2, 3.3, 3.4) and Rails (7.0, 7.1, 7.2, 8.0):
    RuboCop, then every spec except the live API one (`spec/integration`), including the API
-   contract's cases with the contract pinned by `poli-page/api-contract`.
+   contract's cases with the contract pinned by `poli-page/api-contract`. Everywhere else the
+   root `Gemfile` installs the SDK from its main branch, at the commit `sdk.pin` records; on a tag
+   (`GITHUB_REF_TYPE` is `tag`) it installs the `poli-page` gem published on RubyGems, so publish
+   the SDK first.
 3. **publish**, in the `rubygems-release` GitHub Environment (waits for a required reviewer):
    `scripts/exchange-rubygems-oidc-token.sh` exchanges the job's GitHub OIDC token for a
    RubyGems.org API key, naming the owner account (see the one-time setup), then
@@ -94,7 +97,9 @@ owner, so sending it on every release does no harm. Add co-owners with
    `poli_page-rails (X.Y.Z)` line of `example-app/Gemfile.lock` (`cd example-app && bundle lock`).
    For a new minor `X.Y`: require `poli-page` `~> X.Y.0` in `poli_page-rails.gemspec` and
    `example-app/Gemfile` (then `bundle lock` again), pin the API contract's `vX.Y.Z` commit in
-   `api-contract.pin`, update the compatibility table
+   `api-contract.pin`, move `sdk.pin` and the
+   `poli-page` `ref:` of both Gemfiles to the commit of the SDK's `vX.Y.Z` tag (then `bundle lock`
+   again; `spec/gemfile_spec.rb` fails when they differ), update the compatibility table
    in `README.md`, and check it all with `./scripts/check-release-versions.sh X.Y.Z` (it needs Ruby
    and network access to list the contract's tags).
 2. Open a PR, wait for CI to pass, and merge it into `main`.
