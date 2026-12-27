@@ -33,6 +33,20 @@
       "code": "PoliPage.client.render.pdf_stream(**demo_input) do |chunk|\n  start_pdf_response unless started\n  started = true\n  response.stream.write(chunk)\nend"
     },
     {
+      "id": "render-preview",
+      "group": "Render",
+      "label": "Preview",
+      "call": "render.preview",
+      "method": "GET",
+      "route": "/render/preview",
+      "fields": [
+        "project",
+        "template",
+        "name"
+      ],
+      "code": "render_preview(PoliPage.client.render.preview(**demo_input))"
+    },
+    {
       "id": "render-file",
       "group": "Render",
       "label": "File",
@@ -98,6 +112,28 @@
       "needsDocument": true
     },
     {
+      "id": "document-proof",
+      "group": "Documents",
+      "label": "Proof",
+      "call": "documents.proof",
+      "method": "GET",
+      "route": "/documents/{id}/proof",
+      "fields": [],
+      "code": "result = PoliPage.client.documents.proof(params[:id])\nrender json: JSON.generate(demo_json(result))",
+      "needsDocument": true
+    },
+    {
+      "id": "document-verify",
+      "group": "Documents",
+      "label": "Verify",
+      "call": "documents.verify",
+      "method": "GET",
+      "route": "/documents/{id}/verify",
+      "fields": [],
+      "code": "descriptor = PoliPage.client.documents.get(params[:id])\nresult = PoliPage.client.documents.verify(descriptor.sha256)\nrender json: JSON.generate(demo_json(result))",
+      "needsDocument": true
+    },
+    {
       "id": "document-delete",
       "group": "Documents",
       "label": "Delete",
@@ -108,6 +144,16 @@
       "code": "PoliPage.client.documents.delete(params[:id])\nhead :no_content",
       "needsDocument": true,
       "deletesDocument": true
+    },
+    {
+      "id": "whoami",
+      "group": "Documents",
+      "label": "Who am I",
+      "call": "auth.whoami",
+      "method": "GET",
+      "route": "/me",
+      "fields": [],
+      "code": "identity = PoliPage.client.auth.whoami\nrender json: JSON.generate(demo_json(identity))"
     },
     {
       "id": "error-not-found",

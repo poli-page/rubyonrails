@@ -29,8 +29,7 @@ bin/rails server
 | `GET /me` | `auth.whoami`, as JSON |
 | `GET /errors/not-found` | renders the template `does-not-exist`: `404 TEMPLATE_NOT_FOUND` through the gem's default error handler |
 
-The JSON answers use the API's camelCase keys. The explorer page lists only some
-of these routes.
+The JSON answers use the API's camelCase keys.
 
 The five render routes (`GET /render/pdf`, `GET /render/stream`,
 `GET /render/preview`, `POST /render/file`, `POST /documents`) read the optional query parameters

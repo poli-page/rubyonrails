@@ -187,9 +187,10 @@ RSpec.describe "Example app: demo routes", type: :request do
     it "lists the calls of the explorer in order" do
       expect(manifest.values_at("framework", "docs")).to eq(["Rails", "https://poli-page.github.io/rubyonrails/"])
       expect(manifest.fetch("calls").map { |call| call.values_at("method", "route") }).to eq(
-        [["GET", "/render/pdf"], ["GET", "/render/stream"], ["POST", "/render/file"], ["POST", "/documents"],
-         ["GET", "/documents/{id}"], ["GET", "/documents/{id}/preview"], ["GET", "/documents/{id}/thumbnails"],
-         ["DELETE", "/documents/{id}"], ["GET", "/errors/not-found"]]
+        [["GET", "/render/pdf"], ["GET", "/render/stream"], ["GET", "/render/preview"], ["POST", "/render/file"],
+         ["POST", "/documents"], ["GET", "/documents/{id}"], ["GET", "/documents/{id}/preview"],
+         ["GET", "/documents/{id}/thumbnails"], ["GET", "/documents/{id}/proof"], ["GET", "/documents/{id}/verify"],
+         ["DELETE", "/documents/{id}"], ["GET", "/me"], ["GET", "/errors/not-found"]]
       )
     end
 

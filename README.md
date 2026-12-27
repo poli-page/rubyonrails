@@ -262,6 +262,8 @@ POLI_CONTRACT=<path to contract.json> bundle exec rspec spec/contract
 
 Every integration case has to pass, and the run fails without `POLI_CONTRACT`. That includes a plain `bundle exec rspec`.
 
+The same file checks that `example-app/public/demo-manifest.json` lists exactly the contract's demo routes, plus `POST /render/file` and `GET /errors/not-found`, with the contract's `check-consumer.py`. It is downloaded at the commit `api-contract.pin` names, so the run also needs `curl`, `python3` and network access.
+
 The specs and the example app use the SDK from its main branch, at the commit `sdk.pin` records; `api-contract.pin` is the contract that commit pins. The released gem still depends on the SDK range in the gemspec.
 
 ### Releasing
