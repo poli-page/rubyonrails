@@ -41,6 +41,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Example app: new route `GET /render/handled`, which rescues the SDK's errors
   in the controller, a `poli_page_instrumentation` initializer that logs
   retries and failures, and a request spec of `GET /render/pdf`.
+- Development: the specs and the example app use SDK 0.31.0 from its main
+  branch and pass the API contract v0.31.0, which adds the `UNSUPPORTED_FEATURE`
+  error (422). The default error handler answers it like any other API error.
 
 ## [0.17.0] - 2026-12-01
 
