@@ -18,6 +18,8 @@ module PoliPage
         PIN = File.join(ROOT, "api-contract.pin")
         URL = "https://raw.githubusercontent.com/poli-page/api-contract/%s/check-consumer.py"
 
+        RETRY = %w[--retry 12 --retry-delay 5 --retry-max-time 90].freeze
+
         module_function
 
         # [the problems, one per line, Process::Status]
@@ -49,7 +51,7 @@ module PoliPage
         def script
           @script ||= begin
             url = script_url(File.read(PIN))
-            body, error, status = Open3.capture3("curl", "-fsSL", "--retry", "3", url)
+            body, error, status = Open3.capture3("curl", "-fsSL", *RETRY, url)
             raise "cannot download #{url}: #{error}" unless status.success?
 
             body
