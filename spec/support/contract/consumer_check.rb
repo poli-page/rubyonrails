@@ -11,6 +11,7 @@ module PoliPage
       # `docs`: the README and the docs site name every demo route, and the
       # CHANGELOG announces a pin that moved since the last release, under
       # "Unreleased" or a version that is not tagged yet.
+      # `pins --sdk <repo>`: the commit in sdk.pin tests the pinned contract.
       # The script reads the contract at $POLI_CONTRACT; it is downloaded at the
       # commit api-contract.pin names. Needs curl, python3, git and the network.
       module ConsumerCheck

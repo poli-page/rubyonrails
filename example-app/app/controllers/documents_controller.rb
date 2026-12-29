@@ -13,7 +13,6 @@ class DocumentsController < ApplicationController
 
   skip_forgery_protection
 
-  THUMBNAIL_WIDTHS  = (64..1200)
   THUMBNAIL_FORMATS = %w[png jpeg webp].freeze
 
   # GET /documents/:id  — SDK demo step 6
@@ -74,14 +73,9 @@ class DocumentsController < ApplicationController
   private
 
   # Why the options cannot be sent, or nil. A width that is not an integer
-  # arrives here as nil.
+  # arrives here as nil; the API checks the bounds.
   def thumbnail_problem(options)
-    if options.key?(:width)
-      return "width must be an integer" unless options[:width]
-      unless THUMBNAIL_WIDTHS.cover?(options[:width])
-        return "width must be an integer from #{THUMBNAIL_WIDTHS.min} to #{THUMBNAIL_WIDTHS.max}"
-      end
-    end
+    return "width must be an integer" if options.key?(:width) && options[:width].nil?
     return unless options.key?(:format) && !THUMBNAIL_FORMATS.include?(options[:format])
 
     "format must be one of #{THUMBNAIL_FORMATS.join(', ')}"

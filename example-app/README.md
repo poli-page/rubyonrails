@@ -35,8 +35,8 @@ The JSON answers use the API's camelCase keys.
 The six render routes (`GET /render/pdf`, `GET /render/stream`,
 `GET /render/preview`, `GET /render/handled`, `POST /render/file`, `POST /documents`) read the
 optional query parameters `project`, `template` and `name`, defaulting to `getting-started`, `welcome` and
-`SDK Demo`. `GET /documents/:id/thumbnails` reads `width` (an integer from 64 to
-1200) and `format` (`png`, `jpeg` or `webp`) and sends the SDK only the ones
+`SDK Demo`. `GET /documents/:id/thumbnails` reads `width` (an integer, whose
+bounds the API checks) and `format` (`png`, `jpeg` or `webp`) and sends the SDK only the ones
 given, so the API's defaults apply to the others and every page is returned. An
 invalid value answers `400` `VALIDATION_ERROR` as JSON, without calling the API.
 
