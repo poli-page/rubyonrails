@@ -22,15 +22,17 @@ class DocumentsController < ApplicationController
   end
 
   # GET /documents/:id/thumbnails  — SDK demo step 7
+  # Sends the SDK only the options the query gives; the API's defaults apply to
+  # the others.
   def thumbnails
-    width = thumbnail_width
     # The query string only: `params[:format]` also carries the route's
     # reserved `.json`-style extension, which must not be read as an image format.
-    format = request.query_parameters.fetch("format", "png")
-    return invalid_thumbnail_param("width must be an integer from #{THUMBNAIL_WIDTHS.min} to #{THUMBNAIL_WIDTHS.max}") unless width
-    return invalid_thumbnail_param("format must be one of #{THUMBNAIL_FORMATS.join(', ')}") unless THUMBNAIL_FORMATS.include?(format)
+    options = request.query_parameters.slice("width", "format").symbolize_keys
+    options[:width] = Integer(options[:width].to_s, 10, exception: false) if options.key?(:width)
+    problem = thumbnail_problem(options)
+    return invalid_thumbnail_param(problem) if problem
 
-    thumbs = PoliPage.client.documents.thumbnails(params[:id], width: width, format: format, pages: [1])
+    thumbs = PoliPage.client.documents.thumbnails(params[:id], **options)
     render json: JSON.generate(demo_json(thumbs))
   end
 
@@ -71,17 +73,22 @@ class DocumentsController < ApplicationController
 
   private
 
-  # The optional ?width, 64 to 1200 (320 without it); nil when it is not an
-  # integer in that range.
-  def thumbnail_width
-    return 320 unless params.key?(:width)
+  # Why the options cannot be sent, or nil. A width that is not an integer
+  # arrives here as nil.
+  def thumbnail_problem(options)
+    if options.key?(:width)
+      return "width must be an integer" unless options[:width]
+      unless THUMBNAIL_WIDTHS.cover?(options[:width])
+        return "width must be an integer from #{THUMBNAIL_WIDTHS.min} to #{THUMBNAIL_WIDTHS.max}"
+      end
+    end
+    return unless options.key?(:format) && !THUMBNAIL_FORMATS.include?(options[:format])
 
-    width = Integer(params[:width].to_s, 10, exception: false)
-    width if width && THUMBNAIL_WIDTHS.cover?(width)
+    "format must be one of #{THUMBNAIL_FORMATS.join(', ')}"
   end
 
   def invalid_thumbnail_param(message)
-    render json: JSON.generate({ code: "invalid_parameter", message: message, status: 400, requestId: nil }),
+    render json: JSON.generate({ code: "VALIDATION_ERROR", message: message, status: 400, requestId: nil }),
            status: :bad_request
   end
 end

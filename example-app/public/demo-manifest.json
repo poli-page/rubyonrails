@@ -1,7 +1,7 @@
 {
   "framework": "Rails",
   "package": "poli-page",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "docs": "https://poli-page.github.io/rubyonrails/",
   "calls": [
     {
@@ -108,7 +108,7 @@
         "width",
         "format"
       ],
-      "code": "thumbs = PoliPage.client.documents.thumbnails(params[:id], width: width, format: format, pages: [1])\nrender json: JSON.generate(demo_json(thumbs))",
+      "code": "thumbs = PoliPage.client.documents.thumbnails(params[:id], **options)\nrender json: JSON.generate(demo_json(thumbs))",
       "needsDocument": true
     },
     {

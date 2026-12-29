@@ -54,10 +54,6 @@ RSpec.describe "Example app: demo routes", type: :request do
     JSON.parse(requests.first.body)
   end
 
-  def thumbnail_options(requests)
-    JSON.parse(requests.first.body).fetch("thumbnails")
-  end
-
   [
     [:get,  "/render/pdf"],
     [:get,  "/render/stream"],
@@ -142,43 +138,38 @@ RSpec.describe "Example app: demo routes", type: :request do
       end
     end
 
-    it "passes the default width and format without parameters" do
-      requests = call_demo(:get, "/documents/doc_1/thumbnails", thumbnails)
-
-      expect(response).to have_http_status(200)
-      expect(thumbnail_options(requests)).to eq("width" => 320, "format" => "png", "pages" => [1])
-    end
-
     [
-      ["width=640&format=webp", 640, "webp"],
-      ["width=64", 64, "png"],
-      ["width=1200", 1200, "png"],
-      ["format=jpeg", 320, "jpeg"]
-    ].each do |query, width, format|
-      it "passes ?#{query} to the SDK" do
-        requests = call_demo(:get, "/documents/doc_1/thumbnails?#{query}", thumbnails)
+      ["", {}],
+      [".json", {}],
+      ["?width=640&format=webp", { "thumbnails" => { "width" => 640, "format" => "webp" } }],
+      ["?width=64", { "thumbnails" => { "width" => 64 } }],
+      ["?width=1200", { "thumbnails" => { "width" => 1200 } }],
+      ["?format=jpeg", { "thumbnails" => { "format" => "jpeg" } }]
+    ].each do |suffix, body|
+      it "sends the SDK only the options given for thumbnails#{suffix}" do
+        requests = call_demo(:get, "/documents/doc_1/thumbnails#{suffix}", thumbnails)
 
         expect(response).to have_http_status(200)
-        expect(thumbnail_options(requests)).to eq("width" => width, "format" => format, "pages" => [1])
+        expect(JSON.parse(requests.first.body)).to eq(body)
       end
     end
 
-    it "does not read the route's .json extension as the format" do
-      requests = call_demo(:get, "/documents/doc_1/thumbnails.json", thumbnails)
-
-      expect(response).to have_http_status(200)
-      expect(thumbnail_options(requests)).to eq("width" => 320, "format" => "png", "pages" => [1])
-    end
-
     [
-      "width=63", "width=1201", "width=wide", "width=64.5", "format=gif", "format="
-    ].each do |query|
+      ["width=wide", "width must be an integer"],
+      ["width=64.5", "width must be an integer"],
+      ["width=", "width must be an integer"],
+      ["width=63", "width must be an integer from 64 to 1200"],
+      ["width=1201", "width must be an integer from 64 to 1200"],
+      ["format=gif", "format must be one of png, jpeg, webp"],
+      ["format=", "format must be one of png, jpeg, webp"]
+    ].each do |query, message|
       it "answers 400 as JSON for ?#{query} without calling the API" do
         requests = call_demo(:get, "/documents/doc_1/thumbnails?#{query}", thumbnails)
 
         expect(response).to have_http_status(400)
         expect(response.media_type).to eq("application/json")
-        expect(JSON.parse(response.body)).to include("code" => "invalid_parameter", "status" => 400)
+        expect(JSON.parse(response.body))
+          .to eq("code" => "VALIDATION_ERROR", "message" => message, "status" => 400, "requestId" => nil)
         expect(requests).to be_empty
       end
     end
