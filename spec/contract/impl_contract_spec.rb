@@ -95,6 +95,12 @@ RSpec.describe "API contract: integration cases", type: :request do
       end
     end
 
+    it "pins the SDK at a commit that tests the pinned contract" do
+      output, status = PoliPage::Rails::Test::ConsumerCheck.run("pins", "--sdk", "poli-page/sdk-ruby")
+
+      expect([output, status.exitstatus]).to eq(["", 0])
+    end
+
     describe "the docs" do
       it "name every demo route, and the CHANGELOG announces a moved pin" do
         # CI checks out one commit; the script reads the last release's tag.

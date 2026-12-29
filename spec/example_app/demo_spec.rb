@@ -142,8 +142,8 @@ RSpec.describe "Example app: demo routes", type: :request do
       ["", {}],
       [".json", {}],
       ["?width=640&format=webp", { "thumbnails" => { "width" => 640, "format" => "webp" } }],
-      ["?width=64", { "thumbnails" => { "width" => 64 } }],
-      ["?width=1200", { "thumbnails" => { "width" => 1200 } }],
+      ["?width=1", { "thumbnails" => { "width" => 1 } }],
+      ["?width=9999", { "thumbnails" => { "width" => 9999 } }],
       ["?format=jpeg", { "thumbnails" => { "format" => "jpeg" } }]
     ].each do |suffix, body|
       it "sends the SDK only the options given for thumbnails#{suffix}" do
@@ -158,8 +158,6 @@ RSpec.describe "Example app: demo routes", type: :request do
       ["width=wide", "width must be an integer"],
       ["width=64.5", "width must be an integer"],
       ["width=", "width must be an integer"],
-      ["width=63", "width must be an integer from 64 to 1200"],
-      ["width=1201", "width must be an integer from 64 to 1200"],
       ["format=gif", "format must be one of png, jpeg, webp"],
       ["format=", "format must be one of png, jpeg, webp"]
     ].each do |query, message|

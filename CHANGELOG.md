@@ -8,6 +8,9 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Example app: `GET /documents/:id/thumbnails` sends any integer `width` to the
+  API, which owns its bounds. It refused a width outside 64 to 1200, which the
+  API accepts from 50 to 2000.
 - Docs: the site uses the Poli Page theme (blue accent, IBM Plex, site switcher
   header) and `/` redirects to the Install page; Markdown tables render on
   `.mdx` pages.
