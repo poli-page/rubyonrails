@@ -37,7 +37,7 @@ module PoliPage
         def read(file)
           contract = JSON.parse(File.read(file))
           version = contract["formatVersion"]
-          raise Invalid, "formatVersion #{version.inspect} is not supported (expected 4)" unless version == 4
+          raise Invalid, "formatVersion #{version.inspect} is not supported (expected 6)" unless version == 6
 
           contract.fetch("cases")
         end
