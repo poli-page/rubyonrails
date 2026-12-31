@@ -9,7 +9,7 @@ gem "poli_page-rails", path: "../"
 # The SDK comes from its main branch, at the commit ../sdk.pin records, written
 # out here: Dependabot does not fetch that file.
 gem "poli-page",       ">= 0.19", "< 1", git: "https://github.com/poli-page/sdk-ruby.git",
-                                         ref: "d72ee6d03a9b25b70a9ae8ae7d6c4fe820becf73"
+                                         ref: "d24606d43f03f4686df67db5b0040e95b3d1abac"
 
 gem "dotenv-rails", "~> 3.1"
 

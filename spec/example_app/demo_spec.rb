@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The example app's demo routes take project, template and name (and the
-# thumbnails' width and format) from the query, against a local mock API; the
+# thumbnails' shortSide and format) from the query, against a local mock API; the
 # demo page at / and its manifest describe those routes.
 
 require "rails_helper"
@@ -141,9 +141,10 @@ RSpec.describe "Example app: demo routes", type: :request do
     [
       ["", {}],
       [".json", {}],
-      ["?width=640&format=webp", { "thumbnails" => { "width" => 640, "format" => "webp" } }],
-      ["?width=1", { "thumbnails" => { "width" => 1 } }],
-      ["?width=9999", { "thumbnails" => { "width" => 9999 } }],
+      ["?shortSide=640&format=webp", { "thumbnails" => { "shortSide" => 640, "format" => "webp" } }],
+      ["?shortSide=1", { "thumbnails" => { "shortSide" => 1 } }],
+      ["?shortSide=9999", { "thumbnails" => { "shortSide" => 9999 } }],
+      ["?width=640", {}],
       ["?format=jpeg", { "thumbnails" => { "format" => "jpeg" } }]
     ].each do |suffix, body|
       it "sends the SDK only the options given for thumbnails#{suffix}" do
@@ -155,9 +156,9 @@ RSpec.describe "Example app: demo routes", type: :request do
     end
 
     [
-      ["width=wide", "width must be an integer"],
-      ["width=64.5", "width must be an integer"],
-      ["width=", "width must be an integer"],
+      ["shortSide=wide", "shortSide must be an integer"],
+      ["shortSide=64.5", "shortSide must be an integer"],
+      ["shortSide=", "shortSide must be an integer"],
       ["format=gif", "format must be one of png, jpeg, webp"],
       ["format=", "format must be one of png, jpeg, webp"]
     ].each do |query, message|
@@ -216,6 +217,14 @@ RSpec.describe "Example app: demo routes", type: :request do
       pinned = File.read(File.join(example_app, "Gemfile.lock"))[/^    poli-page \((\S+)\)$/, 1]
 
       expect(manifest.values_at("package", "version")).to eq(["poli-page", pinned])
+    end
+
+    it "names only fields the kit can draw" do
+      kit = File.read(File.join(public_dir, "poli-demo", "demo.js"))[/^const FIELDS = \{$.*?^\};$/m]
+      fields = manifest.fetch("calls").flat_map { |call| call.fetch("fields") }.uniq
+
+      expect(fields).to include("shortSide")
+      fields.each { |field| expect(kit).to match(/^\t#{field}: \{/), "the kit has no field #{field}" }
     end
 
     it "shows, for every call, code found verbatim in the controllers" do

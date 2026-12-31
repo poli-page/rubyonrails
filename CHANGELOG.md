@@ -8,9 +8,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Example app: `GET /documents/:id/thumbnails` sends any integer `width` to the
-  API, which owns its bounds. It refused a width outside 64 to 1200, which the
-  API accepts from 50 to 2000.
+- Example app: `GET /documents/:id/thumbnails` reads `shortSide`, the short side
+  of each page in pixels, in place of `width`, which it now ignores. It sends
+  any integer to the API, which owns its bounds. It refused a width outside 64
+  to 1200, which the API accepts from 50 to 2000.
 - Docs: the site uses the Poli Page theme (blue accent, IBM Plex, site switcher
   header) and `/` redirects to the Install page; Markdown tables render on
   `.mdx` pages.
@@ -44,11 +45,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Example app: new route `GET /render/handled`, which rescues the SDK's errors
   in the controller, a `poli_page_instrumentation` initializer that logs
   retries and failures, and a request spec of `GET /render/pdf`.
-- Example app: `GET /documents/:id/thumbnails` sends the SDK only the `width` and
+- Example app: `GET /documents/:id/thumbnails` sends the SDK only the `shortSide` and
   `format` given in the query (it defaulted to 320, `png` and page 1), and answers
   an invalid value with the code `VALIDATION_ERROR` (was `invalid_parameter`).
 - Development: the specs and the example app use SDK 0.32.0 from its main
-  branch and pass the API contract v0.32.0-dev.11. The default error handler
+  branch and pass the API contract v0.32.0. The default error handler
   answers its `UNSUPPORTED_FEATURE` error (422) like any other API error.
 
 ## [0.17.0] - 2026-12-01

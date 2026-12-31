@@ -1,7 +1,7 @@
 GIT
   remote: https://github.com/poli-page/sdk-ruby.git
-  revision: d72ee6d03a9b25b70a9ae8ae7d6c4fe820becf73
-  ref: d72ee6d03a9b25b70a9ae8ae7d6c4fe820becf73
+  revision: d24606d43f03f4686df67db5b0040e95b3d1abac
+  ref: d24606d43f03f4686df67db5b0040e95b3d1abac
   specs:
     poli-page (0.32.0)
       base64 (>= 0.1)
