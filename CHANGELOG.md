@@ -8,6 +8,8 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- Example app: the demo page lists "Who am I" (`GET /me`) under Identity (it was
+  under Documents).
 - Example app: `GET /documents/:id/thumbnails` reads `shortSide`, the short side
   of each page in pixels, in place of `width`, which it now ignores. It sends
   any integer to the API, which owns its bounds. It refused a width outside 64
