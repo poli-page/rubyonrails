@@ -105,7 +105,7 @@
       "method": "GET",
       "route": "/documents/{id}/thumbnails",
       "fields": [
-        "width",
+        "shortSide",
         "format"
       ],
       "code": "thumbs = PoliPage.client.documents.thumbnails(params[:id], **options)\nrender json: JSON.generate(demo_json(thumbs))",

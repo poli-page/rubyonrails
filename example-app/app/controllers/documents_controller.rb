@@ -26,8 +26,10 @@ class DocumentsController < ApplicationController
   def thumbnails
     # The query string only: `params[:format]` also carries the route's
     # reserved `.json`-style extension, which must not be read as an image format.
-    options = request.query_parameters.slice("width", "format").symbolize_keys
-    options[:width] = Integer(options[:width].to_s, 10, exception: false) if options.key?(:width)
+    query = request.query_parameters
+    options = {}
+    options[:short_side] = Integer(query["shortSide"].to_s, 10, exception: false) if query.key?("shortSide")
+    options[:format] = query["format"] if query.key?("format")
     problem = thumbnail_problem(options)
     return invalid_thumbnail_param(problem) if problem
 
@@ -72,10 +74,10 @@ class DocumentsController < ApplicationController
 
   private
 
-  # Why the options cannot be sent, or nil. A width that is not an integer
+  # Why the options cannot be sent, or nil. A shortSide that is not an integer
   # arrives here as nil; the API checks the bounds.
   def thumbnail_problem(options)
-    return "width must be an integer" if options.key?(:width) && options[:width].nil?
+    return "shortSide must be an integer" if options.key?(:short_side) && options[:short_side].nil?
     return unless options.key?(:format) && !THUMBNAIL_FORMATS.include?(options[:format])
 
     "format must be one of #{THUMBNAIL_FORMATS.join(', ')}"
