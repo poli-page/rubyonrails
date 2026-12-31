@@ -144,6 +144,7 @@ RSpec.describe "Example app: demo routes", type: :request do
       ["?shortSide=640&format=webp", { "thumbnails" => { "shortSide" => 640, "format" => "webp" } }],
       ["?shortSide=1", { "thumbnails" => { "shortSide" => 1 } }],
       ["?shortSide=9999", { "thumbnails" => { "shortSide" => 9999 } }],
+      ["?width=640", {}],
       ["?format=jpeg", { "thumbnails" => { "format" => "jpeg" } }]
     ].each do |suffix, body|
       it "sends the SDK only the options given for thumbnails#{suffix}" do
