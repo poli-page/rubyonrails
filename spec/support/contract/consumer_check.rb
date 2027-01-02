@@ -7,7 +7,9 @@ module PoliPage
     module Test
       # The contract repository's `check-consumer.py`, run from the repo root.
       # `manifest <file>`: the demo manifest's calls are the contract's demo
-      # routes (`implDemo`), the file helper's and the error one, both ways.
+      # routes (`implDemo`), the file helper's and the error one, both ways,
+      # each with the contract's `group` and `fields`; and every `poli-demo/`
+      # kit git tracks in the repo, wherever <file> is, is the contract's.
       # `docs`: the README and the docs site name every demo route, and the
       # CHANGELOG announces a pin that moved since the last release, under
       # "Unreleased" or a version that is not tagged yet.

@@ -10,7 +10,7 @@ gemspec
 unless ENV["GITHUB_REF_TYPE"] == "tag"
   # The commit is written out: Dependabot does not fetch sdk.pin.
   gem "poli-page", git: "https://github.com/poli-page/sdk-ruby.git",
-                   ref: "c9c6e81cf85d0632478be16edde0023c2c73352f"
+                   ref: "b50c3a8dd33d05c502b8b1a57caf974ea0c130e9"
 end
 
 group :development, :test do
