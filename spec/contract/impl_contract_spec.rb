@@ -21,9 +21,11 @@
 #
 # The contract repository's script (spec/support/contract/consumer_check.rb)
 # checks the explorer's example-app/public/demo-manifest.json against the
-# contract's demo routes, and that the README and the docs site name every one
-# of them, and that the CHANGELOG has an entry, under "Unreleased" or a version
-# not tagged yet, when the pin moved since the last release.
+# contract's demo routes, with their groups and fields, that the kit in
+# example-app/public/poli-demo/ is the contract's, that the README and the docs
+# site name every demo route, and that the CHANGELOG has an entry, under
+# "Unreleased" or a version not tagged yet, when the pin moved since the last
+# release.
 #
 # Run it with POLI_CONTRACT=/path/to/contract.json bundle exec rspec. Without
 # it the run fails.
